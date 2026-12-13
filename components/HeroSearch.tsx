@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { JobPosting } from "@/lib/types";
 import { getDaysUntilDate, getIndiaTodayDate } from "@/lib/deadline";
 
-function formatLastDate(value: string): string {
+function formatLastDate(value?: string): string {
+  if (!value) return "Not announced";
   const [year, month, day] = value.slice(0, 10).split("-");
   return year && month && day ? day + "/" + month + "/" + year.slice(-2) : "—";
 }
