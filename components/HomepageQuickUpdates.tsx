@@ -2,22 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-
-type HomePanelItem = {
-  id: string | number;
-  title: string;
-  href: string;
-};
-
-type HomePanelData = {
-  admitCards: HomePanelItem[];
-  allAdmitCards: HomePanelItem[];
-  results: HomePanelItem[];
-  syllabus: HomePanelItem[];
-  education: HomePanelItem[];
-  answerKey: HomePanelItem[];
-  scholarship: HomePanelItem[];
-};
+import type { HomePanelData } from "@/lib/homepage-panels";
 
 type GroupKey = keyof HomePanelData;
 
@@ -68,9 +53,16 @@ function isExternal(url: string) {
   return /^https?:\/\//i.test(url);
 }
 
-export default function HomepageQuickUpdates() {
-  const [data, setData] = useState<HomePanelData | null>(null);
-  const [failed, setFailed] = useState(false);
+export default function HomepageQuickUpdates({
+  initialData,
+  initialLoadFailed = false,
+}: {
+  initialData: HomePanelData | null;
+  initialLoadFailed?: boolean;
+}) {
+  // Preserve the existing panel design while serving list links in initial HTML.
+  const [data, setData] = useState<HomePanelData | null>(initialData);
+  const [failed, setFailed] = useState(initialLoadFailed);
   const [admitCardSearch, setAdmitCardSearch] = useState("");
 
   const normalizedAdmitCardSearch = admitCardSearch.trim().toLocaleLowerCase();
