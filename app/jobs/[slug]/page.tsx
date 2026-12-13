@@ -123,7 +123,7 @@ export async function generateMetadata({
         `Apply for ${job.title} at ${job.organization} in ${location}.`,
         vacancySummary,
         qualifications ? `for ${qualifications} candidates` : "",
-        `Last date: ${formatDate(job.dates.lastDate)}.`,
+        job.dates.lastDate ? `Last date: ${formatDate(job.dates.lastDate)}.` : "Application deadline has not been announced; check the official portal for scheme-wise updates.",
       ]
         .filter(Boolean)
         .join(" ");
@@ -214,7 +214,7 @@ export default async function JobDetailsPage({
     job.eligibility.ageRelaxation ? `Age relaxation: ${job.eligibility.ageRelaxation}.` : "",
     job.salary ? `Salary / stipend: ${job.salary}.` : "",
     job.applicationFee ? `Application fee: ${job.applicationFee}.` : "",
-    `Last date to apply: ${formatDate(job.dates.lastDate)}.`,
+    job.dates.lastDate ? `Last date to apply: ${formatDate(job.dates.lastDate)}.` : "Application deadline has not been announced; check the official portal for scheme-wise updates.",
     job.vacancyBreakdown.length
       ? `Post-wise vacancies: ${job.vacancyBreakdown
           .map((row) => `${row.post}: ${row.count}`)
@@ -242,7 +242,7 @@ export default async function JobDetailsPage({
         }
       : {}),
     datePosted: job.publishAt || job.createdAt,
-    validThrough: job.dates.lastDate.slice(0, 10),
+    ...(job.dates.lastDate ? { validThrough: job.dates.lastDate.slice(0, 10) } : {}),
     ...(job.jobType === "government" || job.jobType === "private"
       ? { employmentType: "FULL_TIME" }
       : job.jobType === "internship"
@@ -539,7 +539,7 @@ export default async function JobDetailsPage({
                   Last Date
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-rose-700">
-                  {noticeDetailsPending ? "Awaiting official notification" : formatDate(job.dates.lastDate)}
+                  {noticeDetailsPending ? "Awaiting official notification" : job.dates.lastDate ? formatDate(job.dates.lastDate) : "Not announced by the portal"}
                 </p>
                 {job.lastDateExtended && (
                   <span className="mt-2 inline-block rounded-full border border-orange-200 bg-orange-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-orange-800">

@@ -6,7 +6,8 @@ import { getDaysUntilDate, getIndiaTodayDate } from "@/lib/deadline";
 import { hasPendingVacancyDetails } from "@/lib/jobMarkers";
 import StatusBadge from "./StatusBadge";
 
-function formatDate(iso: string) {
+function formatDate(iso?: string) {
+  if (!iso) return "Not announced";
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 

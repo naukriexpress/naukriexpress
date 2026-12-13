@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
               <Link key={j.id} href={`/admin/jobs/${j.id}/edit`} className="flex items-center justify-between rounded-lg border border-ink-900/10 px-3 py-2.5 text-sm hover:border-brand-400">
                 <span className="truncate font-medium text-ink-900">{j.title}</span>
                 <span className="shrink-0 rounded-md bg-saffron-50 px-2 py-0.5 text-xs font-semibold text-saffron-600">
-                  {new Date(j.dates.lastDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                  {j.dates.lastDate ? new Date(j.dates.lastDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "Not announced"}
                 </span>
               </Link>
             ))}

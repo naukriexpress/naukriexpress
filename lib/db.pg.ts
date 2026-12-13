@@ -82,7 +82,8 @@ function mapJobRow(row: any, vacancyRows: VacancyRow[]): JobPosting {
   };
 }
 
-function toIsoDate(d: any): string {
+function toIsoDate(d: any): string | undefined {
+  if (d === null || d === undefined || d === "") return undefined;
   if (typeof d === "string") return d.slice(0, 10);
   return new Date(d).toISOString().slice(0, 10);
 }
@@ -415,7 +416,7 @@ export async function createJob(
       input.eligibility.genders, input.eligibility.categories, input.eligibility.qualifications,
       input.eligibility.minAge ?? null, input.eligibility.maxAge ?? null, input.eligibility.ageRelaxation || null,
       input.jobType, input.salary || null, input.applicationFee || null,
-      input.dates.startDate || null, input.dates.lastDate, input.dates.examDate || null,
+      input.dates.startDate || null, input.dates.lastDate || null, input.dates.examDate || null,
       input.links.applyOnline || null, input.links.officialNotification || null, input.links.officialWebsite || null,
       input.content.eligibility || null,
       input.content.additionalDetails || null,
@@ -490,7 +491,7 @@ export async function updateJob(
       merged.eligibility.genders, merged.eligibility.categories, merged.eligibility.qualifications,
       merged.eligibility.minAge ?? null, merged.eligibility.maxAge ?? null, merged.eligibility.ageRelaxation || null,
       merged.jobType, merged.salary || null, merged.applicationFee || null,
-      merged.dates.startDate || null, merged.dates.lastDate, merged.dates.examDate || null,
+      merged.dates.startDate || null, merged.dates.lastDate || null, merged.dates.examDate || null,
       merged.links.applyOnline || null, merged.links.officialNotification || null, merged.links.officialWebsite || null,
       merged.content.eligibility || null,
       merged.content.additionalDetails || null,

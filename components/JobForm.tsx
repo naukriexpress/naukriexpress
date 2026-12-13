@@ -183,8 +183,8 @@ export default function JobForm({
           <Field label="Application Start Date">
             <input name="startDate" type="date" defaultValue={job?.dates.startDate} className={inputCls} />
           </Field>
-          <Field label="Last Date to Apply" required>
-            <input name="lastDate" type="date" defaultValue={job?.dates.lastDate} required className={inputCls} />
+          <Field label="Last Date to Apply">
+            <input name="lastDate" type="date" defaultValue={job?.dates.lastDate || ""} className={inputCls} />
           </Field>
           <div className="flex items-center pt-5">
             <label className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2.5 text-sm font-semibold text-orange-800">

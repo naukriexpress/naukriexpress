@@ -41,7 +41,8 @@ function formatVacancies(value: number): string {
   return value.toLocaleString("en-IN");
 }
 
-function formatLastDate(value: string): string {
+function formatLastDate(value?: string): string {
+  if (!value) return "Not announced";
   const [year, month, day] = value.slice(0, 10).split("-");
   return year && month && day ? `${day}/${month}/${year.slice(-2)}` : "—";
 }
@@ -181,7 +182,7 @@ export default function HighestVacancyJobs({
                       <CountdownCircle
                         daysLeft={daysLeft}
                         tone={tone}
-                        lastDate={job.dates.lastDate}
+                        lastDate={job.dates.lastDate || "Not announced"}
                         compact
                       />
                     </span>
@@ -189,7 +190,7 @@ export default function HighestVacancyJobs({
   {getJobIcon(job)}
 </span>
 <span className="hidden lg:inline-flex shrink-0 items-center">
-  <CountdownCircle daysLeft={daysLeft} tone={tone} lastDate={job.dates.lastDate} />
+  <CountdownCircle daysLeft={daysLeft} tone={tone} lastDate={job.dates.lastDate || "Not announced"} />
 </span>
                     <span className={`min-w-0 flex-1 highest-vacancy-job-title whitespace-normal break-words text-base font-extrabold leading-snug ${daysLeft === 0 ? "text-red-700" : "text-ink-900"}`}>
                       {job.title}
@@ -222,7 +223,7 @@ export default function HighestVacancyJobs({
                       <CountdownCircle
                         daysLeft={daysLeft}
                         tone={tone}
-                        lastDate={job.dates.lastDate}
+                        lastDate={job.dates.lastDate || "Not announced"}
                       />
                     </span>
                   </Link>

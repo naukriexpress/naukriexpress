@@ -129,9 +129,7 @@ function buildJobFromForm(formData: FormData) {
 
     dates: {
       startDate: String(formData.get("startDate") || "") || undefined,
-      lastDate: String(
-        formData.get("lastDate") || new Date().toISOString().slice(0, 10)
-      ),
+      lastDate: String(formData.get("lastDate") || "") || undefined,
       examDate: String(formData.get("examDate") || "") || undefined,
     },
 

@@ -16,7 +16,8 @@ function vacancyCount(job: JobPosting): number {
   return Math.max(Math.max(0, Number(job.totalVacancies) || 0), rowTotal);
 }
 
-function formatLastDate(value: string): string {
+function formatLastDate(value?: string): string {
+  if (!value) return "Not announced";
   const [year, month, day] = value.slice(0, 10).split("-");
   return year && month && day ? day + "/" + month + "/" + year.slice(-2) : "—";
 }
@@ -34,7 +35,7 @@ export default function CompactJobRow({ job }: { job: JobPosting }) {
     : daysLeft === 0
       ? "Last date today"
       : daysLeft === null
-        ? "Deadline unavailable"
+        ? (job.dates.lastDate ? "Deadline unavailable" : "Deadline not announced")
         : daysLeft + " days remaining";
 
   const lastDateClass = daysLeft === 0

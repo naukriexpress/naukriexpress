@@ -68,7 +68,7 @@ export interface JobPosting {
 
   dates: {
     startDate?: string;
-    lastDate: string;
+    lastDate?: string;
     examDate?: string;
   };
 
@@ -107,7 +107,7 @@ export interface HomepageJobSummary {
   noticeDetailsPending?: boolean;
   totalVacancies: number;
   vacancyBreakdown: { count: number }[];
-  dates: { lastDate: string };
+  dates: { lastDate?: string };
 }
 
 export interface JobFilters {
