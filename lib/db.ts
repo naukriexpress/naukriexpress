@@ -43,7 +43,7 @@ export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
   }).format(new Date());
   const jobs = await local.getAllJobsRaw();
   return jobs
-    .filter((job) => job.status === "published" && job.dates.lastDate >= today)
+    .filter((job) => job.status === "published" && job.dates.lastDate !== undefined && job.dates.lastDate >= today)
     .map((job) => ({
       id: job.id,
       slug: job.slug,
