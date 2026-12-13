@@ -11,6 +11,10 @@ function computeBadge(
     return { label: "Expired", className: "bg-ink-900/10 text-ink-700" };
   }
 
+  if (!job.dates.lastDate) {
+    return { label: "Deadline Awaited", className: "notice-awaited-badge" };
+  }
+
   const now = new Date();
   const created = new Date(job.createdAt);
   const daysSincePosted = (now.getTime() - created.getTime()) / 86400000;
