@@ -67,10 +67,12 @@ function resolveEffectiveStatus(job: JobPosting): JobPosting["status"] {
   if (job.status === "scheduled") {
     if (job.publishAt && new Date(job.publishAt) > now) return "scheduled";
   }
-  const lastDate = new Date(job.dates.lastDate);
-  // Treat "expired" as end-of-day on the last date.
-  lastDate.setHours(23, 59, 59, 999);
-  if (lastDate < now) return "expired";
+  if (job.dates.lastDate) {
+    const lastDate = new Date(job.dates.lastDate);
+    // Treat "expired" as end-of-day on the last date.
+    lastDate.setHours(23, 59, 59, 999);
+    if (lastDate < now) return "expired";
+  }
   return "published";
 }
 
@@ -197,6 +199,7 @@ export function queryJobs(filters: JobFilters): {
     endOfMonth.setMonth(endOfMonth.getMonth() + 1);
 
     jobs = jobs.filter((j) => {
+      if (!j.dates.lastDate) return false;
       const ld = new Date(j.dates.lastDate);
       if (filters.lastDate === "today") return ld >= startOfToday && ld <= endOfToday;
       if (filters.lastDate === "week") return ld >= startOfToday && ld <= endOfWeek;
@@ -210,7 +213,9 @@ export function queryJobs(filters: JobFilters): {
   const sort = filters.sort ?? "latest";
   jobs.sort((a, b) => {
     if (sort === "closing_soon") {
-      return new Date(a.dates.lastDate).getTime() - new Date(b.dates.lastDate).getTime();
+      const aDate = a.dates.lastDate ? new Date(a.dates.lastDate).getTime() : Number.POSITIVE_INFINITY;
+      const bDate = b.dates.lastDate ? new Date(b.dates.lastDate).getTime() : Number.POSITIVE_INFINITY;
+      return aDate - bDate;
     }
     if (sort === "most_viewed") {
       return (b.views ?? 0) - (a.views ?? 0);
@@ -235,8 +240,8 @@ export function getStats() {
   const draft = jobs.filter((j) => j.status === "draft" || j.status === "scheduled").length;
   const mostViewed = [...jobs].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5);
   const endingSoon = jobs
-    .filter((j) => j.status === "published")
-    .sort((a, b) => new Date(a.dates.lastDate).getTime() - new Date(b.dates.lastDate).getTime())
+    .filter((j) => j.status === "published" && Boolean(j.dates.lastDate))
+    .sort((a, b) => new Date(a.dates.lastDate!).getTime() - new Date(b.dates.lastDate!).getTime())
     .slice(0, 5);
   const totalVisitors = readVisitorCount();
 

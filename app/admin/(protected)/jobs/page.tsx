@@ -74,7 +74,7 @@ export default async function ManageJobsPage({
                 </td>
                 <td className="px-4 py-3 text-ink-700 max-w-[180px] truncate">{job.organization}</td>
                 <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
-                  {new Date(job.dates.lastDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                  {job.dates.lastDate ? new Date(job.dates.lastDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Not announced"}
                 </td>
                 <td className="px-4 py-3">
                   <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold capitalize ${statusPill(job.status)}`}>

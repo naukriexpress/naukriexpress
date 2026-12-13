@@ -92,11 +92,11 @@ export default async function ManageApprenticePage({
                   {job.vacancyBreakdown.length}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-ink-700">
-                  {new Date(job.dates.lastDate).toLocaleDateString("en-IN", {
+                  {job.dates.lastDate ? new Date(job.dates.lastDate).toLocaleDateString("en-IN", {
                     day: "2-digit",
                     month: "short",
                     year: "numeric",
-                  })}
+                  }) : "Not announced"}
                 </td>
                 <td className="px-4 py-3">
                   <span
