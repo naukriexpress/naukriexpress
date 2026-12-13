@@ -19,7 +19,7 @@ type UpdateItem = {
   apply_url: string | null;
 };
 
-type Props = { category: SiteUpdateCategory };
+type Props = { category: SiteUpdateCategory; initialItems: UpdateItem[] };
 
 const CATEGORY_PRESENTATION: Record<SiteUpdateCategory, { icon: string; label: string; tone: string; primaryAction: string }> = {
   results: { icon: "🏆", label: "RESULT", tone: "update-card--emerald", primaryAction: "Check Result" },
@@ -163,8 +163,9 @@ function UpdateCard({ item }: { item: UpdateItem }) {
   );
 }
 
-export default function PublicUpdatesList({ category }: Props) {
-  const [items, setItems] = useState<UpdateItem[] | null>(null);
+export default function PublicUpdatesList({ category, initialItems }: Props) {
+  // Render database-backed records in the first HTML response; refresh them on the client too.
+  const [items, setItems] = useState<UpdateItem[] | null>(initialItems);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
 
@@ -184,7 +185,7 @@ export default function PublicUpdatesList({ category }: Props) {
         setError(false);
       })
       .catch((reason: unknown) => {
-        if (reason instanceof Error && reason.name !== "AbortError") setError(true);
+        if (reason instanceof Error && reason.name !== "AbortError") setError(initialItems.length === 0);
       });
 
     return () => controller.abort();

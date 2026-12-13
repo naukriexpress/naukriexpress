@@ -1,5 +1,6 @@
 import { getHomepageJobSummaries } from "@/lib/db";
 import type { HomepageJobSummary } from "@/lib/types";
+import { getHomepagePanelData, type HomePanelData } from "@/lib/homepage-panels";
 import HighestVacancyJobs from "./HighestVacancyJobs";
 import HighestVacancyApprentice from "./HighestVacancyApprentice";
 import HomepageQuickUpdates from "./HomepageQuickUpdates";
@@ -7,14 +8,19 @@ import HomepageQuickUpdates from "./HomepageQuickUpdates";
 export default async function HighestVacancySections() {
   let jobs: HomepageJobSummary[] = [];
   let loadFailed = false;
+  let panelData: HomePanelData | null = null;
+  let panelLoadFailed = false;
 
-  try {
-    // Send only the fields needed by the two homepage highlights. The cached
-    // server query avoids downloading every full job and vacancy row in the browser.
-    jobs = await getHomepageJobSummaries();
-  } catch (error) {
+  const [jobsResult, panelsResult] = await Promise.allSettled([getHomepageJobSummaries(), getHomepagePanelData()]);
+  if (jobsResult.status === "fulfilled") jobs = jobsResult.value;
+  else {
     loadFailed = true;
-    console.error("Homepage vacancy highlights could not be loaded:", error);
+    console.error("Homepage vacancy highlights could not be loaded:", jobsResult.reason);
+  }
+  if (panelsResult.status === "fulfilled") panelData = panelsResult.value;
+  else {
+    panelLoadFailed = true;
+    console.error("Homepage quick updates could not be loaded:", panelsResult.reason);
   }
 
   return (
@@ -24,7 +30,7 @@ export default async function HighestVacancySections() {
           <HighestVacancyJobs jobs={jobs} loadFailed={loadFailed} />
           <HighestVacancyApprentice jobs={jobs} loadFailed={loadFailed} />
         </div>
-        <HomepageQuickUpdates />
+        <HomepageQuickUpdates initialData={panelData} initialLoadFailed={panelLoadFailed} />
       </div>
     </div>
   );
