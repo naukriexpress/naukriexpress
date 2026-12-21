@@ -253,7 +253,7 @@ export function createJob(
 ): JobPosting {
   const jobs = readAll();
   const id = nanoid(10);
-  const baseSlug = slugify(`${input.title}-${input.organization}`);
+  const baseSlug = slugify(`${input.title}-${input.organization}`) || `job-${id.toLowerCase()}`;
   const slug = ensureUniqueSlug(baseSlug);
   const now = new Date().toISOString();
   const job: JobPosting = {
@@ -276,7 +276,7 @@ export function updateJob(id: string, input: Partial<JobPosting>): JobPosting | 
 
   let nextSlug = jobs[idx].slug;
   if (input.title && input.title !== jobs[idx].title) {
-    const base = slugify(`${input.title}-${jobs[idx].organization}`);
+    const base = slugify(`${input.title}-${jobs[idx].organization}`) || `job-${id.toLowerCase()}`;
     nextSlug = ensureUniqueSlug(base, id);
   }
 

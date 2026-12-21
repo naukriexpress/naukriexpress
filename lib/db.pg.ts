@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { randomUUID } from "crypto";
 import { getPool } from "./pgClient";
 import { slugify } from "./db.local";
 import type { HomepageJobSummary, JobFilters, JobPosting, VacancyRow } from "./types";
@@ -384,7 +385,7 @@ export async function createJob(
   input: Omit<JobPosting, "id" | "slug" | "createdAt" | "updatedAt" | "views">
 ): Promise<JobPosting> {
   const pool = getPool();
-  const baseSlug = slugify(`${input.title}-${input.organization}`);
+  const baseSlug = slugify(`${input.title}-${input.organization}`) || `job-${randomUUID().slice(0, 8)}`;
   const slug = await ensureUniqueSlug(baseSlug);
 
   const { rows } = await pool.query(
@@ -467,7 +468,7 @@ export async function updateJob(
 
   let slug = existing.slug;
   if (input.title && input.title !== existing.title) {
-    const base = slugify(`${input.title}-${merged.organization}`);
+    const base = slugify(`${input.title}-${merged.organization}`) || `job-${id.toLowerCase().slice(0, 8)}`;
     slug = await ensureUniqueSlug(base, id);
   }
 
