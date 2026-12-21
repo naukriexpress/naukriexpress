@@ -1,4 +1,6 @@
 import { unstable_cache } from "next/cache";
+import { JOB_TYPE_LABELS, QUALIFICATION_LABELS } from "./types";
+import type { JobPosting } from "./types";
 
 type Language = "hi" | "en";
 
@@ -209,4 +211,151 @@ export async function addBilingualTitles<T extends { title: string }>(
   );
 
   return items.map((item) => ({ ...item, title: translations.get(item.title) || item.title }));
+}
+
+
+type JobTranslationSource = Pick<
+  JobPosting,
+  | "title"
+  | "organization"
+  | "department"
+  | "advertisementNumber"
+  | "location"
+  | "eligibility"
+  | "jobType"
+  | "salary"
+  | "applicationFee"
+  | "dates"
+  | "vacancyBreakdown"
+  | "content"
+>;
+
+function plainTextLinesFromHtml(value?: string): string[] {
+  if (!value?.trim()) return [];
+  const plain = value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(?:p|div|li|h[1-6]|tr|td|th)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)));
+  return plain.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+function jobDateLabel(value?: string, short = false): string {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: short ? "short" : "long",
+    year: "numeric",
+  });
+}
+
+function jobAgeLabel(minAge?: number, maxAge?: number, short = false): string {
+  const unit = short ? "yrs" : "years";
+  if (minAge !== undefined && maxAge !== undefined) return `${minAge}–${maxAge} ${unit}`;
+  if (minAge !== undefined) return `${minAge}+ ${unit}`;
+  if (maxAge !== undefined) return `Up to ${maxAge} ${unit}`;
+  return "As per official notification";
+}
+
+function jobGenderLabel(genders: JobPosting["eligibility"]["genders"]): string {
+  if (genders.includes("male") && genders.includes("female")) return "Male & Female";
+  if (genders.includes("male")) return "Male only";
+  if (genders.includes("female")) return "Female only";
+  return "—";
+}
+
+/**
+ * Build all display translations once when an admin saves a post.
+ * The returned dictionary is written to the jobs row and is never translated
+ * during public page rendering or list queries.
+ */
+export async function buildJobHindiTranslations(
+  job: JobTranslationSource
+): Promise<Record<string, string>> {
+  const values = new Set<string>();
+  const add = (value?: string | null) => {
+    const text = (value || "").trim();
+    if (isTranslatableEnglish(text)) values.add(text);
+  };
+
+  add(job.title);
+  add(job.organization);
+  add(job.department);
+  add(job.advertisementNumber);
+  add(JOB_TYPE_LABELS[job.jobType]);
+  add(job.location.allIndia ? "All India" : job.location.district || job.location.state);
+
+  const genders = job.eligibility.genders.length
+    ? job.eligibility.genders.join(" & ")
+    : "As per official notification";
+  const genderLabelValue = jobGenderLabel(job.eligibility.genders);
+  const qualifications = job.eligibility.qualifications
+    .map((qualification) => QUALIFICATION_LABELS[qualification])
+    .filter(Boolean)
+    .join(", ") || "As per official notification";
+  const ageLimit = jobAgeLabel(job.eligibility.minAge, job.eligibility.maxAge);
+  const ageLimitShort = jobAgeLabel(job.eligibility.minAge, job.eligibility.maxAge, true);
+
+  add(genders);
+  add(genderLabelValue);
+  add(qualifications);
+  add(ageLimit);
+  add(ageLimitShort);
+  add(job.eligibility.ageRelaxation);
+  add(job.salary);
+  add(job.applicationFee);
+  add("As notified");
+  add("As per notification");
+  add("Not specified");
+  add("Not announced");
+  add("Not announced by the portal");
+  add("Awaiting official notification");
+  add("To be confirmed in official notification");
+  add("Check official notification");
+  add("Link not added");
+  add("Vacancy Awaited");
+
+  add(jobDateLabel(job.dates.startDate));
+  add(jobDateLabel(job.dates.lastDate));
+  add(jobDateLabel(job.dates.examDate));
+  add(jobDateLabel(job.dates.lastDate, true));
+
+  for (const row of job.vacancyBreakdown) {
+    add(row.post);
+    add(row.qualification);
+  }
+
+  for (const line of plainTextLinesFromHtml(job.content.eligibility)) {
+    add(line);
+    const separator = line.indexOf("|");
+    if (separator > 0) {
+      add(line.slice(0, separator));
+      add(line.slice(separator + 1));
+    }
+  }
+
+  for (const line of (job.content.additionalDetails || "").split(/\r?\n/)) {
+    add(line);
+  }
+
+  const sourceValues = Array.from(values);
+  if (!sourceValues.length) return { __complete: "1" };
+
+  // Save successful individual fields even if a long guide reaches the daily
+  // provider quota. Long Hindi blocks are rendered only when every line exists.
+  const translated = await translateHindiBatch(sourceValues);
+  const output = Object.fromEntries(translated.entries());
+  if (sourceValues.every((value) => translated.has(value))) {
+    output.__complete = "1";
+  }
+  return output;
 }

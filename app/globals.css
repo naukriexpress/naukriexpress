@@ -6011,3 +6011,106 @@ html[data-theme="dark"] .site-header-main-row {
     color: #bd2926 !important;
   }
 }
+
+
+/* Job and apprentice detail pages: compact, wrap-safe mobile layout. */
+@media (max-width: 640px) {
+  .job-detail-panel {
+    min-width: 0;
+    padding: 1rem !important;
+  }
+
+  .job-title-panel {
+    min-width: 0;
+    padding: 1rem 0.9rem 1rem 1.05rem !important;
+  }
+
+  .job-main-heading {
+    font-size: clamp(1.3rem, 5.5vw, 1.7rem) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .job-detail-panel .job-section-heading {
+    font-size: 1.05rem !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .job-meta-card,
+  .job-date-card,
+  .job-eligibility-card,
+  .job-age-relaxation-card,
+  .eligibility-specification-card {
+    min-width: 0;
+    padding: 0.85rem !important;
+  }
+
+  .job-meta-card p,
+  .job-date-card p,
+  .job-eligibility-card p,
+  .job-age-relaxation-card p,
+  .eligibility-specification-card p,
+  .vacancy-row-card {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .job-title-panel > div,
+  .job-title-panel .relative {
+    min-width: 0;
+  }
+
+  .job-title-panel .job-title-eyebrow,
+  .job-title-panel .job-title-subeyebrow {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .vacancy-row-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-width: 0;
+    padding: 0.85rem !important;
+  }
+
+  .vacancy-row-card > [role="cell"] {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .vacancy-post-badge,
+  .vacancy-qualification-badge {
+    display: flex !important;
+    width: 100%;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .vacancy-apply-button {
+    width: 100%;
+    white-space: normal !important;
+  }
+
+  .job-card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .job-card-actions > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .compact-job-row {
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 76px;
+  }
+
+  .compact-job-row .highest-vacancy-job-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+}

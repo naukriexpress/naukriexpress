@@ -1,7 +1,6 @@
 import { cache } from "react";
 import * as local from "./db.local";
-import type { HomepageJobSummary, JobFilters, JobPosting } from "./types";
-import { addBilingualTitles, getBilingualTitle } from "./bilingual-title";
+import type { AdminJobSummary, HomepageJobSummary, JobFilters, JobPosting } from "./types";
 
 // Whenever DATABASE_URL is present (e.g. set in Vercel or .env.local from
 // your Supabase connection string), every function below reads/writes
@@ -25,6 +24,16 @@ export async function getAllJobsRaw(): Promise<JobPosting[]> {
   return local.getAllJobsRaw();
 }
 
+export async function getAdminJobSummaries(): Promise<AdminJobSummary[]> {
+  if (usePg()) return (await import("./db.pg")).getAdminJobSummaries();
+  return local.getAdminJobSummaries();
+}
+
+export async function getTotalVisitors(): Promise<number> {
+  if (usePg()) return (await import("./db.pg")).getTotalVisitors();
+  return local.getTotalVisitors();
+}
+
 export async function getJobById(id: string): Promise<JobPosting | undefined> {
   if (usePg()) return (await import("./db.pg")).getJobById(id);
   return local.getJobById(id);
@@ -35,7 +44,7 @@ export const getJobBySlug = cache(async (slug: string): Promise<JobPosting | und
   const job = usePg()
     ? await (await import("./db.pg")).getJobBySlug(slug)
     : await local.getJobBySlug(slug);
-  return job ? { ...job, title: await getBilingualTitle(job.title) } : undefined;
+  return job;
 });
 
 export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
@@ -54,6 +63,7 @@ export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
         slug: job.slug,
         title: job.title,
         organization: job.organization,
+        hindiTranslations: job.hindiTranslations || {},
         jobType: job.jobType,
         status: job.status,
         noticeDetailsPending: job.noticeDetailsPending,
@@ -62,7 +72,7 @@ export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
         dates: { lastDate: job.dates.lastDate },
       }));
   }
-  return addBilingualTitles(summaries);
+  return summaries;
 }
 
 export async function incrementViews(id: string): Promise<void> {
@@ -76,7 +86,7 @@ export async function queryJobs(
   const result = usePg()
     ? await (await import("./db.pg")).queryJobs(filters)
     : await local.queryJobs(filters);
-  return { ...result, results: await addBilingualTitles(result.results) };
+  return result;
 }
 
 export async function getStats() {

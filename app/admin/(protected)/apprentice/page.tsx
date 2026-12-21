@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllJobsRaw } from "@/lib/db";
+import { getAdminJobSummaries } from "@/lib/db";
 import {
+  backfillHindiTranslationsAction,
   deleteJobAction,
   toggleExpiredAction,
   toggleFeaturedAction,
 } from "@/lib/actions";
+import SubmitButton from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
   title: "Manage Apprentice",
@@ -25,9 +27,9 @@ function statusPill(status: string) {
 export default async function ManageApprenticePage({
   searchParams,
 }: {
-  searchParams: { created?: string; updated?: string };
+  searchParams: { created?: string; updated?: string; hindiBackfill?: string };
 }) {
-  const allJobs = await getAllJobsRaw();
+  const allJobs = await getAdminJobSummaries();
   const apprentices = allJobs
     .filter((job) => job.jobType === "apprenticeship")
     .sort(
@@ -45,13 +47,28 @@ export default async function ManageApprenticePage({
             {apprentices.length} apprentice recruitment posts
           </p>
         </div>
-        <Link
-          href="/admin/apprentice/new"
-          className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          + Add Apprentice
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <form action={backfillHindiTranslationsAction}>
+            <input type="hidden" name="scope" value="apprentice" />
+            <SubmitButton
+              label="Translate old posts (5)"
+              className="rounded-lg border border-brand-600 px-3 py-2.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60"
+            />
+          </form>
+          <Link
+            href="/admin/apprentice/new"
+            className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            + Add Apprentice
+          </Link>
+        </div>
       </div>
+
+      {searchParams.hindiBackfill && (
+        <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800">
+          Hindi backfill batch started for up to 5 older Apprentice posts. English remains available while translations are generated.
+        </div>
+      )}
 
       {(searchParams.created || searchParams.updated) && (
         <div className="mb-4 rounded-lg bg-leaf-50 px-4 py-2.5 text-sm font-medium text-leaf-600">
@@ -89,7 +106,7 @@ export default async function ManageApprenticePage({
                   {job.organization}
                 </td>
                 <td className="px-4 py-3 text-ink-700">
-                  {job.vacancyBreakdown.length}
+                  {job.tradeCount}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-ink-700">
                   {job.dates.lastDate ? new Date(job.dates.lastDate).toLocaleDateString("en-IN", {

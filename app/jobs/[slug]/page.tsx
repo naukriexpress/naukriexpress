@@ -13,7 +13,6 @@ import ShareButtons from "@/components/ShareButtons";
 import RelatedJobs, { RelatedJobsSkeleton } from "@/components/RelatedJobs";
 import { hasPendingVacancyDetails } from "@/lib/jobMarkers";
 import { getDaysUntilDate, getIndiaTodayDate } from "@/lib/deadline";
-import { translateHindiBatch } from "@/lib/bilingual-title";
 import type { ReactNode } from "react";
 
 export const dynamic = "force-dynamic";
@@ -266,23 +265,8 @@ export default async function JobDetailsPage({
   const salaryText = noticeDetailsPending
     ? "To be confirmed in official notification"
     : job.salary || "As per official notification";
-  const vacancyTextValues = job.vacancyBreakdown.flatMap((row) => [
-    row.post,
-    row.qualification?.trim() ||
-      job.eligibility.qualifications.map((qualification) => QUALIFICATION_LABELS[qualification]).filter(Boolean).join(", ") ||
-      "Not specified",
-  ]);
-  const eligibilitySpecValues = eligibilityRows ? eligibilityRows.flatMap((row) => [row.label, row.value]) : [];
-  const translationInputs = [
-    job.organization, job.department, job.advertisementNumber || "As notified",
-    JOB_TYPE_LABELS[job.jobType], locationText, applicationStartText, lastDateText,
-    examDateText, applicationFeeText, salaryText, genderText, qualificationText,
-    ageLimitText, job.eligibility.ageRelaxation || "",
-    ...vacancyTextValues, ...eligibilitySpecValues,
-    ...eligibilityTextLines, ...additionalSourceLines,
-  ];
-  const hindiTranslations = await translateHindiBatch(translationInputs);
-  const hindiFor = (value?: string | null) => value ? hindiTranslations.get(value.trim()) || "" : "";
+  const hindiFor = (value?: string | null) =>
+    value ? job.hindiTranslations?.[value.trim()] || "" : "";
   const eligibilityHindiComplete = eligibilityTextLines.every((line) =>
     !needsHindiTranslation(line) || Boolean(hindiFor(line))
   );
@@ -456,7 +440,7 @@ export default async function JobDetailsPage({
                   </div>
 
                   <h1 className="job-main-heading font-display text-2xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-[2rem] sm:leading-tight">
-                    {job.title}
+                    <BilingualValue english={job.title} hindi={hindiFor(job.title)} />
                   </h1>
 
                   <p className="job-organization mt-2 text-sm font-bold text-sky-800">

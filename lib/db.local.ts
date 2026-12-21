@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
-import type { JobFilters, JobPosting } from "./types";
+import type { AdminJobSummary, JobFilters, JobPosting } from "./types";
 
 // NOTE: This is a file-backed store used so the site works immediately with
 // zero external setup. Every read/write is centralized here and all
@@ -78,6 +78,26 @@ function resolveEffectiveStatus(job: JobPosting): JobPosting["status"] {
 
 export function getAllJobsRaw(): JobPosting[] {
   return readAll();
+}
+
+export function getAdminJobSummaries(): AdminJobSummary[] {
+  return readAll().map((job) => ({
+    id: job.id,
+    slug: job.slug,
+    title: job.title,
+    organization: job.organization,
+    jobType: job.jobType,
+    status: resolveEffectiveStatus(job),
+    featured: job.featured,
+    views: job.views || 0,
+    tradeCount: job.vacancyBreakdown.length,
+    createdAt: job.createdAt,
+    dates: { lastDate: job.dates.lastDate },
+  }));
+}
+
+export function getTotalVisitors(): number {
+  return readVisitorCount();
 }
 
 export function getJobById(id: string): JobPosting | undefined {

@@ -65,141 +65,73 @@ export default function VacancyRowsEditor({
         Enter every trade/post name and qualification in English. Hindi will appear directly below each value on the public detail page.
       </p>
 
-      <div className="overflow-x-auto rounded-lg border border-ink-900/10">
-        <table className="w-full min-w-[980px] border-collapse text-sm">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="border p-3 text-center">
-                Serial number
-              </th>
-              <th className="border p-3 text-left">
-                Job Title / Trade (English)
-              </th>
-              <th className="border p-3 text-left">
-                Required Qualification (English)
-              </th>
-              <th className="border p-3 text-left">
-                Total positions
-              </th>
-              <th className="border p-3 text-left">
-                Apply Online Link
-              </th>
-              <th className="border p-3 text-center">
-                Action
-              </th>
-            </tr>
-          </thead>
+      <div className="space-y-3">
+        {rows.map((row, index) => (
+          <div key={index} className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-ink-900/10 bg-ink-900/[0.02] p-3 sm:grid-cols-2 lg:grid-cols-6">
+            <div className="flex items-center justify-between sm:col-span-2 lg:col-span-6">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-ink-700/60">Post row {index + 1}</span>
+              <button
+                type="button"
+                onClick={() => removeRow(index)}
+                className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+              >
+                Delete
+              </button>
+            </div>
 
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={index}>
-                <td className="border p-2 text-center font-semibold">
-                  {new Intl.NumberFormat("hi-IN").format(
-                    index + 1
-                  )}
-                </td>
+            <label className="min-w-0 sm:col-span-2 lg:col-span-2">
+              <span className="mb-1 block text-xs font-semibold text-ink-700">Job Title / Trade (English) *</span>
+              <input
+                type="text"
+                name="vacancy_post"
+                value={row.post}
+                onChange={(event) => updateRow(index, { post: event.target.value })}
+                placeholder="Apprentice (Electrician)"
+                className={inputClass}
+                required
+              />
+            </label>
 
-                <td className="border p-2">
-                  <input
-                    type="text"
-                    name="vacancy_post"
-                    value={row.post}
-                    onChange={(event) =>
-                      updateRow(index, {
-                        post: event.target.value,
-                      })
-                    }
-                    placeholder="Apprentice (Electrician)"
-                    className={inputClass}
-                    required
-                  />
-                </td>
+            <label className="min-w-0 sm:col-span-2 lg:col-span-2">
+              <span className="mb-1 block text-xs font-semibold text-ink-700">Required Qualification (English)</span>
+              <input
+                type="text"
+                name="vacancy_qualification"
+                value={row.qualification || ""}
+                onChange={(event) => updateRow(index, { qualification: event.target.value })}
+                placeholder="10th Pass / ITI in Fitter"
+                className={inputClass}
+              />
+            </label>
 
-                <td className="border p-2">
-                  <input
-                    type="text"
-                    name="vacancy_qualification"
-                    value={row.qualification || ""}
-                    onChange={(event) =>
-                      updateRow(index, { qualification: event.target.value })
-                    }
-                    placeholder="e.g. 10th Pass / ITI in Fitter"
-                    className={inputClass}
-                  />
-                </td>
+            <label className="min-w-0">
+              <span className="mb-1 block text-xs font-semibold text-ink-700">Total positions *</span>
+              <input
+                type="number"
+                name="vacancy_count"
+                min="0"
+                step="1"
+                value={row.count}
+                onChange={(event) => updateRow(index, { count: Math.max(0, Math.floor(Number(event.target.value) || 0)) })}
+                className={inputClass}
+                required
+              />
+            </label>
 
-                <td className="border p-2">
-                  <input
-                    type="number"
-                    name="vacancy_count"
-                    min="0"
-                    step="1"
-                    value={row.count}
-                    onChange={(event) =>
-                      updateRow(index, {
-                        count: Math.max(
-                          0,
-                          Math.floor(
-                            Number(event.target.value) || 0
-                          )
-                        ),
-                      })
-                    }
-                    className={inputClass}
-                    required
-                  />
-                </td>
-
-                <td className="border p-2">
-                  <input
-                    type="url"
-                    name="vacancy_applyOnline"
-                    value={row.applyOnline || ""}
-                    onChange={(event) =>
-                      updateRow(index, {
-                        applyOnline: event.target.value,
-                      })
-                    }
-                    placeholder="https://..."
-                    className={inputClass}
-                  />
-                </td>
-
-                <td className="border p-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => removeRow(index)}
-                    className="rounded-md border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
-                </td>
-
-                <input
-                  type="hidden"
-                  name="vacancy_category"
-                  value={row.category || ""}
-                />
-              </tr>
-            ))}
-          </tbody>
-
-          <tfoot>
-            <tr className="bg-gray-50 font-bold">
-              <td colSpan={3} className="border p-3">
-                Total Positions
-              </td>
-              <td className="border p-3 text-green-700">
-                {new Intl.NumberFormat("hi-IN").format(
-                  totalPositions
-                )}
-              </td>
-              <td colSpan={2} className="border p-3">
-                {rows.length} Trade(s)
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+            <label className="min-w-0 sm:col-span-2 lg:col-span-1">
+              <span className="mb-1 block text-xs font-semibold text-ink-700">Apply Online Link</span>
+              <input
+                type="url"
+                name="vacancy_applyOnline"
+                value={row.applyOnline || ""}
+                onChange={(event) => updateRow(index, { applyOnline: event.target.value })}
+                placeholder="https://..."
+                className={inputClass}
+              />
+            </label>
+            <input type="hidden" name="vacancy_category" value={row.category || ""} />
+          </div>
+        ))}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

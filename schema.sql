@@ -70,6 +70,7 @@ create table jobs (
 
   content_eligibility text,
   content_additional_details text,
+  hindi_translations jsonb NOT NULL DEFAULT '{}'::jsonb,
 
   last_date_extended boolean not null default false,
   notice_details_pending boolean not null default false,

@@ -6,6 +6,7 @@ import RichTextEditor from "./RichTextEditor";
 import VacancyRowsEditor from "./VacancyRowsEditor";
 import { JOB_LOCATION_OPTIONS } from "@/lib/locations";
 import { stripChatGptUtmSource } from "@/lib/url-utils";
+import SubmitButton from "@/components/SubmitButton";
 
 
 const CATEGORIES: Category[] = ["open", "obc", "sc", "st", "ews"];
@@ -291,9 +292,10 @@ export default function JobForm({
       </Section>
 
       <div className="flex items-center gap-3 pb-8">
-        <button type="submit" className="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
-          {submitLabel}
-        </button>
+        <SubmitButton
+          label={submitLabel}
+          className="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-70"
+        />
         <a href="/admin/jobs" className="rounded-lg border border-ink-900/15 px-6 py-3 text-sm font-semibold text-ink-700 hover:bg-ink-900/5 transition-colors">
           Cancel
         </a>
