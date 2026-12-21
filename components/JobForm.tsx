@@ -50,11 +50,11 @@ export default function JobForm({
   return (
     <form action={action} className="space-y-5">
       {/* Basic Information */}
-      <Section title="Basic Information" hint="The core details candidates see first.">
+      <Section title="Basic Information" hint="Enter recruitment content in English only. The public job page automatically shows Hindi translations beneath the English details.">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Job Title (Hindi)" required>
-            <input name="title" defaultValue={job?.title} required placeholder="उदा. महाराष्ट्र पुलिस कांस्टेबल भर्ती २०२६" className={inputCls} />
-            <p className="mt-1 text-xs text-ink-700/60">हिंदी में शीर्षक लिखें। वेबसाइट पर यह English | हिंदी के रूप में दिखेगा।</p>
+          <Field label="Job Title (English)" required>
+            <input name="title" defaultValue={job?.title} required placeholder="e.g. Maharashtra Police Constable Recruitment 2026" className={inputCls} />
+            <p className="mt-1 text-xs text-ink-700/60">Enter the title in English only. Hindi appears automatically underneath it on the public detail page.</p>
           </Field>
           <Field label="Organization Name" required>
             <input name="organization" defaultValue={job?.organization} required placeholder="e.g. Maharashtra Police Department" className={inputCls} />
@@ -227,14 +227,14 @@ export default function JobForm({
 
       {/* Content */}
       <Section title="Content" hint="Use normal rich text, or enter one item per line as Label | Value to show a specification-style table on the public page.">
-        <RichTextEditor name="content_eligibility" label="Eligibility Details" defaultValue={job?.content.eligibility} placeholder="Example: Model Number | WM118 (one Label | Value item per line)" />
+        <RichTextEditor name="content_eligibility" label="Eligibility Details (English)" defaultValue={job?.content.eligibility} placeholder="Enter eligibility details in English. Use Label | Value for specification rows." />
       </Section>
 
       <Section
         title="Additional Recruitment Information"
         hint="This content appears below Eligibility Details on the public job page. Add only verified, job-specific facts and original candidate guidance."
       >
-        <Field label="Recruitment Guide / Detailed Information">
+        <Field label="Recruitment Guide / Detailed Information (English)">
           <textarea
             name="content_additional_details"
             rows={14}

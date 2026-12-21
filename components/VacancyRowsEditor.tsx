@@ -62,7 +62,7 @@ export default function VacancyRowsEditor({
       </label>
 
       <p className="mb-3 text-xs text-ink-700/70">
-        Add each Trade, its total positions and its application link.
+        Enter every trade/post name and qualification in English. Hindi will appear directly below each value on the public detail page.
       </p>
 
       <div className="overflow-x-auto rounded-lg border border-ink-900/10">
@@ -73,10 +73,10 @@ export default function VacancyRowsEditor({
                 Serial number
               </th>
               <th className="border p-3 text-left">
-                Job Title / Trade
+                Job Title / Trade (English)
               </th>
               <th className="border p-3 text-left">
-                Required Qualification
+                Required Qualification (English)
               </th>
               <th className="border p-3 text-left">
                 Total positions

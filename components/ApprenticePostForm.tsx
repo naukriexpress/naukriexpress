@@ -78,8 +78,7 @@ export default function ApprenticePostForm() {
       </h2>
 
       <p className="text-sm text-gray-600">
-        Fill in the recruitment details. Total positions are calculated
-        automatically from the trade rows.
+        Fill in all recruitment details in English only. The public Apprentice detail page automatically displays Hindi translations beneath the English information. Total positions are calculated from the trade rows.
       </p>
 
       <section className="space-y-4">
@@ -87,12 +86,12 @@ export default function ApprenticePostForm() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="block text-sm font-semibold">Job Title *</span>
+            <span className="block text-sm font-semibold">Job Title (English) *</span>
             <input
               name="title"
               required
               className={inputClass}
-              placeholder="Apprentice Recruitment 2026"
+              placeholder="e.g. Apprentice Recruitment 2026"
             />
           </label>
 
@@ -483,6 +482,17 @@ export default function ApprenticePostForm() {
           name="content_eligibility"
           label="Eligibility Details"
           placeholder="Example: Age Limit | 18–25 years (one Label | Value item per line)"
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-lg font-bold">Additional Recruitment Information (English)</h3>
+        <p className="text-xs text-gray-600">Enter the complete recruitment guide in English. Hindi will appear below this English content on the public page.</p>
+        <textarea
+          name="content_additional_details"
+          rows={12}
+          className={inputClass + " min-h-[240px] resize-y leading-relaxed"}
+          placeholder={"Recruitment overview...\n\nSelection process...\n\nHow to apply...\n\nDocuments required...\n\nImportant instructions and FAQs..."}
         />
       </section>
 

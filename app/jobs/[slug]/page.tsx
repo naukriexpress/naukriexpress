@@ -13,6 +13,8 @@ import ShareButtons from "@/components/ShareButtons";
 import RelatedJobs, { RelatedJobsSkeleton } from "@/components/RelatedJobs";
 import { hasPendingVacancyDetails } from "@/lib/jobMarkers";
 import { getDaysUntilDate, getIndiaTodayDate } from "@/lib/deadline";
+import { translateHindiBatch } from "@/lib/bilingual-title";
+import type { ReactNode } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +88,59 @@ function parseEligibilityRows(value?: string): { label: string; value: string }[
   // Label | Value pattern; regular eligibility paragraphs keep rich-text styling.
   if (rows.some((row) => row === null)) return null;
   return rows as { label: string; value: string }[];
+}
+
+function extractHtmlTextLines(value?: string): string[] {
+  if (!value?.trim()) return [];
+  const plain = value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(?:p|div|li|h[1-6]|tr|td|th)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)));
+  return plain.split(/\r?\n/).map((line) => line.trim()).filter((line) =>
+    line && !/^\s*\|?[:\-\s|]+\|?\s*$/.test(line)
+  );
+}
+
+function needsHindiTranslation(value: string): boolean {
+  const text = value.trim();
+  return Boolean(
+    /[A-Za-z]{2,}/.test(text) &&
+    !/[\u0900-\u097F]/.test(text) &&
+    !/^(?:https?:\/\/|www\.)/i.test(text) &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) &&
+    !/^[\d\s.,₹$%/()–—+-]+$/.test(text)
+  );
+}
+
+function BilingualValue({
+  english,
+  hindi,
+  className,
+}: {
+  english: ReactNode;
+  hindi?: string;
+  className?: string;
+}) {
+  return (
+    <span className={className || "block min-w-0"}>
+      <span className="block">{english}</span>
+      {hindi && (
+        <span lang="hi" className="mt-1 block text-xs font-medium leading-relaxed text-slate-600">
+          {hindi}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export async function generateMetadata({
@@ -192,6 +247,55 @@ export default async function JobDetailsPage({
     .filter(Boolean)
     .join(", ");
   const eligibilityRows = parseEligibilityRows(job.content.eligibility);
+  const eligibilityTextLines = eligibilityRows ? [] : extractHtmlTextLines(job.content.eligibility);
+  const additionalSourceLines = (job.content.additionalDetails || "").split(/\r?\n/);
+  const locationText = job.location.allIndia ? "All India" : job.location.district || job.location.state;
+  const genderText = job.eligibility.genders.length ? job.eligibility.genders.join(" & ") : "As per official notification";
+  const qualificationText = noticeDetailsPending
+    ? "As per official notification"
+    : job.eligibility.qualifications.map((q) => QUALIFICATION_LABELS[q]).join(", ") || "As per official notification";
+  const ageLimitText = noticeDetailsPending
+    ? "As per official notification"
+    : ageLimitLabel(job.eligibility.minAge, job.eligibility.maxAge);
+  const applicationStartText = noticeDetailsPending ? "Awaiting official notification" : formatDate(job.dates.startDate);
+  const lastDateText = noticeDetailsPending
+    ? "Awaiting official notification"
+    : job.dates.lastDate ? formatDate(job.dates.lastDate) : "Not announced by the portal";
+  const examDateText = noticeDetailsPending ? "Awaiting official notification" : formatDate(job.dates.examDate);
+  const applicationFeeText = job.applicationFee || "As per notification";
+  const salaryText = noticeDetailsPending
+    ? "To be confirmed in official notification"
+    : job.salary || "As per official notification";
+  const vacancyTextValues = job.vacancyBreakdown.flatMap((row) => [
+    row.post,
+    row.qualification?.trim() ||
+      job.eligibility.qualifications.map((qualification) => QUALIFICATION_LABELS[qualification]).filter(Boolean).join(", ") ||
+      "Not specified",
+  ]);
+  const eligibilitySpecValues = eligibilityRows ? eligibilityRows.flatMap((row) => [row.label, row.value]) : [];
+  const translationInputs = [
+    job.organization, job.department, job.advertisementNumber || "As notified",
+    JOB_TYPE_LABELS[job.jobType], locationText, applicationStartText, lastDateText,
+    examDateText, applicationFeeText, salaryText, genderText, qualificationText,
+    ageLimitText, job.eligibility.ageRelaxation || "",
+    ...vacancyTextValues, ...eligibilitySpecValues,
+    ...eligibilityTextLines, ...additionalSourceLines,
+  ];
+  const hindiTranslations = await translateHindiBatch(translationInputs);
+  const hindiFor = (value?: string | null) => value ? hindiTranslations.get(value.trim()) || "" : "";
+  const eligibilityHindiComplete = eligibilityTextLines.every((line) =>
+    !needsHindiTranslation(line) || Boolean(hindiFor(line))
+  );
+  const additionalHindiComplete = additionalSourceLines.every((line) =>
+    !needsHindiTranslation(line) || Boolean(hindiFor(line))
+  );
+  const eligibilityHindiText = eligibilityHindiComplete
+    ? eligibilityTextLines.map((line) => hindiFor(line) || line).join("\n\n")
+    : "";
+  const additionalHindiText = additionalHindiComplete
+    ? additionalSourceLines.map((line) => line.trim() ? (hindiFor(line) || line) : "").join("\n")
+    : "";
+
   const rowVacancyTotal = job.vacancyBreakdown.reduce(
     (sum, row) => sum + Math.max(0, Number(row.count) || 0),
     0
@@ -344,10 +448,10 @@ export default async function JobDetailsPage({
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="job-title-eyebrow inline-flex items-center rounded-md border border-sky-200 bg-sky-100/80 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-sky-800 sm:text-[10px]">
-                      Recruitment
+                      Recruitment / भर्ती
                     </span>
                     <span className="job-title-subeyebrow text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500 sm:text-[10px]">
-                      Official Notice
+                      Official Notice / आधिकारिक सूचना
                     </span>
                   </div>
 
@@ -356,12 +460,13 @@ export default async function JobDetailsPage({
                   </h1>
 
                   <p className="job-organization mt-2 text-sm font-bold text-sky-800">
-                    {job.organization}
+                    <BilingualValue english={job.organization} hindi={hindiFor(job.organization)} />
                   </p>
-
-                  <p className="job-department mt-0.5 text-xs leading-relaxed text-slate-600">
-                    {job.department}
-                  </p>
+                  {job.department && (
+                    <p className="job-department mt-0.5 text-xs leading-relaxed text-slate-600">
+                      <BilingualValue english={job.department} hindi={hindiFor(job.department)} />
+                    </p>
+                  )}
                 </div>
 
                 <div className="shrink-0">
@@ -372,14 +477,14 @@ export default async function JobDetailsPage({
 
             <div className={`${cardFont.className} mt-5 grid grid-cols-2 gap-3 border-t border-slate-200 pt-5 sm:grid-cols-4`}>
               <div className="job-meta-card job-meta-card--sky min-w-0 rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-3.5 shadow-sm transition-colors hover:border-sky-200">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700">Advt. No.</p>
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700">Advt. No. / विज्ञापन क्र.</p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {job.advertisementNumber || "As notified"}
+                  <BilingualValue english={job.advertisementNumber || "As notified"} hindi={hindiFor(job.advertisementNumber || "As notified")} />
                 </p>
               </div>
 
               <div className="job-meta-card job-meta-card--emerald min-w-0 rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3.5 shadow-sm transition-colors hover:border-emerald-200">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700">Total Vacancies</p>
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700">Total Vacancies / कुल पद</p>
                 <p className="break-words text-sm font-extrabold leading-snug text-emerald-950 sm:text-base">
                   {vacancyDetailsPending
                     ? "Awaiting confirmation"
@@ -390,18 +495,16 @@ export default async function JobDetailsPage({
               </div>
 
               <div className="job-meta-card job-meta-card--violet min-w-0 rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-3.5 shadow-sm transition-colors hover:border-violet-200">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-violet-700">Job Type</p>
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-violet-700">Job Type / नौकरी का प्रकार</p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {JOB_TYPE_LABELS[job.jobType]}
+                  <BilingualValue english={JOB_TYPE_LABELS[job.jobType]} hindi={hindiFor(JOB_TYPE_LABELS[job.jobType])} />
                 </p>
               </div>
 
               <div className="job-meta-card job-meta-card--amber min-w-0 rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3.5 shadow-sm transition-colors hover:border-amber-200">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-amber-700">Location</p>
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-amber-700">Location / स्थान</p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {job.location.allIndia
-                    ? "All India"
-                    : job.location.district || job.location.state}
+                  <BilingualValue english={locationText} hindi={hindiFor(locationText)} />
                 </p>
               </div>
             </div>
@@ -411,7 +514,7 @@ export default async function JobDetailsPage({
           {/* Post-wise Vacancy Details and Apply Online Links */}
           <section className={`${cardFont.className} job-detail-panel mt-5 rounded-xl2 border border-ink-900/10 bg-white p-5 shadow-card sm:p-7`}>
             <h2 className="job-section-heading mb-4 font-display text-lg font-extrabold tracking-tight text-ink-900">
-              Post-wise Vacancy Details
+              Post-wise Vacancy Details | पद-वार रिक्तियों का विवरण
             </h2>
 
             {vacancyDetailsPending ? (
@@ -427,11 +530,11 @@ export default async function JobDetailsPage({
                   role="row"
                   className="vacancy-table-head hidden grid-cols-[3.25rem_minmax(0,1.5fr)_minmax(0,1.35fr)_5rem_auto] gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.13em] text-slate-600 lg:grid"
                 >
-                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--serial text-center">Sr. No.</div>
-                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--post">Post</div>
-                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--qualification">Required Qualification</div>
-                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--count text-center">Vacancies</div>
-                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--apply text-right">Apply Online</div>
+                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--serial text-center">Sr. No. / क्र. सं.</div>
+                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--post">Post / पद</div>
+                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--qualification">Required Qualification / आवश्यक योग्यता</div>
+                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--count text-center">Vacancies / रिक्तियाँ</div>
+                  <div role="columnheader" className="vacancy-column-header vacancy-column-header--apply text-right">Apply Online / ऑनलाइन आवेदन</div>
                 </div>
 
                 {job.vacancyBreakdown.length === 0 ? (
@@ -462,40 +565,45 @@ export default async function JobDetailsPage({
                       className={`vacancy-row-card grid grid-cols-1 gap-3 rounded-xl border p-4 shadow-sm transition-all sm:grid-cols-2 lg:grid-cols-[3.25rem_minmax(0,1.5fr)_minmax(0,1.35fr)_5rem_auto] lg:items-center lg:gap-4 ${rowTone}`}
                     >
                       <div role="cell" className="min-w-0 lg:text-center">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Sr. No.</p>
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Sr. No. / क्र. सं.</p>
                         <span className="vacancy-row-serial inline-flex min-w-9 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-sm font-extrabold tabular-nums text-sky-800">
                           {i + 1}
                         </span>
                       </div>
 
                       <div role="cell" className="min-w-0">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Post</p>
-                        <span className="vacancy-post-badge inline-flex max-w-full whitespace-normal break-words rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-extrabold leading-relaxed text-emerald-800">
-                          {row.post}
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Post / पद</p>
+                        <span className="vacancy-post-badge inline-flex max-w-full flex-col items-start whitespace-normal break-words rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-extrabold leading-relaxed text-emerald-800">
+                          <BilingualValue english={row.post} hindi={hindiFor(row.post)} />
                         </span>
                       </div>
 
                       <div role="cell" className="min-w-0">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Required Qualification</p>
-                        <span className="vacancy-qualification-badge inline-flex max-w-full whitespace-normal break-words rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-extrabold leading-relaxed text-emerald-800">
-                          {row.qualification?.trim() ||
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700 lg:hidden">Required Qualification / आवश्यक योग्यता</p>
+                        <span className="vacancy-qualification-badge inline-flex max-w-full flex-col items-start whitespace-normal break-words rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-extrabold leading-relaxed text-emerald-800">
+                          <BilingualValue english={row.qualification?.trim() ||
                             job.eligibility.qualifications
                               .map((qualification) => QUALIFICATION_LABELS[qualification])
                               .filter(Boolean)
                               .join(", ") ||
-                            "Not specified"}
+                            "Not specified"} hindi={hindiFor(row.qualification?.trim() ||
+                            job.eligibility.qualifications
+                              .map((qualification) => QUALIFICATION_LABELS[qualification])
+                              .filter(Boolean)
+                              .join(", ") ||
+                            "Not specified")} />
                         </span>
                       </div>
 
                       <div role="cell" className="min-w-0 lg:text-center">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700 lg:hidden">Vacancies</p>
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700 lg:hidden">Vacancies / रिक्तियाँ</p>
                         <span className="vacancy-row-count inline-flex min-w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-extrabold tabular-nums text-emerald-800">
                           {row.count.toLocaleString("en-IN")}
                         </span>
                       </div>
 
                       <div role="cell" className="min-w-0 lg:text-right">
-                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700 lg:hidden">Apply Online</p>
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.13em] text-emerald-700 lg:hidden">Apply Online / ऑनलाइन आवेदन</p>
                         {tradeLink ? (
                           <a
                             href={tradeLink}
@@ -521,7 +629,7 @@ export default async function JobDetailsPage({
           {/* Important Dates and Fee */}
           <section className={`${cardFont.className} job-detail-panel mt-5 rounded-xl2 border border-slate-200 bg-white p-5 shadow-card sm:p-7`}>
             <h2 className="job-section-heading job-dates-fee-heading mb-4 font-display text-lg font-extrabold tracking-tight text-ink-900">
-              Important Dates &amp; Fee
+              Important Dates &amp; Fee | महत्वपूर्ण तिथियाँ एवं शुल्क
             </h2>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -530,7 +638,7 @@ export default async function JobDetailsPage({
                   Application Start
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {noticeDetailsPending ? "Awaiting official notification" : formatDate(job.dates.startDate)}
+                  <BilingualValue english={applicationStartText} hindi={hindiFor(applicationStartText)} />
                 </p>
               </div>
 
@@ -539,11 +647,11 @@ export default async function JobDetailsPage({
                   Last Date
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-rose-700">
-                  {noticeDetailsPending ? "Awaiting official notification" : job.dates.lastDate ? formatDate(job.dates.lastDate) : "Not announced by the portal"}
+                  <BilingualValue english={lastDateText} hindi={hindiFor(lastDateText)} />
                 </p>
                 {job.lastDateExtended && (
                   <span className="mt-2 inline-block rounded-full border border-orange-200 bg-orange-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-orange-800">
-                    Last Date Extended
+                    Last Date Extended / अंतिम तिथि बढ़ाई गई
                   </span>
                 )}
               </div>
@@ -553,7 +661,7 @@ export default async function JobDetailsPage({
                   Exam Date
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {noticeDetailsPending ? "Awaiting official notification" : formatDate(job.dates.examDate)}
+                  <BilingualValue english={examDateText} hindi={hindiFor(examDateText)} />
                 </p>
               </div>
 
@@ -562,7 +670,7 @@ export default async function JobDetailsPage({
                   Application Fee
                 </p>
                 <p className="break-words text-sm font-bold leading-relaxed text-slate-900">
-                  {job.applicationFee || "As per notification"}
+                  <BilingualValue english={applicationFeeText} hindi={hindiFor(applicationFeeText)} />
                 </p>
               </div>
 
@@ -571,9 +679,7 @@ export default async function JobDetailsPage({
                   Salary / Pay Scale
                 </p>
                 <p className="break-words text-sm font-bold leading-relaxed text-emerald-950">
-                  {noticeDetailsPending
-                    ? "To be confirmed in official notification"
-                    : job.salary || "As per official notification"}
+                  <BilingualValue english={salaryText} hindi={hindiFor(salaryText)} />
                 </p>
               </div>
             </div>
@@ -582,7 +688,7 @@ export default async function JobDetailsPage({
           {/* Eligibility */}
           <section className={`${cardFont.className} job-detail-panel mt-5 rounded-xl2 border border-ink-900/10 bg-white p-5 shadow-card sm:p-7`}>
             <h2 className="job-section-heading job-eligibility-heading mb-4 font-display text-lg font-extrabold tracking-tight text-ink-900">
-              Eligibility
+              Eligibility | पात्रता
             </h2>
 
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -591,7 +697,7 @@ export default async function JobDetailsPage({
                   Eligible Gender
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {job.eligibility.genders.length ? job.eligibility.genders.join(" & ") : "As per official notification"}
+                  <BilingualValue english={genderText} hindi={hindiFor(genderText)} />
                 </p>
               </div>
 
@@ -600,11 +706,7 @@ export default async function JobDetailsPage({
                   Qualification
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {noticeDetailsPending
-                    ? "As per official notification"
-                    : job.eligibility.qualifications
-                        .map((q) => QUALIFICATION_LABELS[q])
-                        .join(", ") || "As per official notification"}
+                  <BilingualValue english={qualificationText} hindi={hindiFor(qualificationText)} />
                 </p>
               </div>
 
@@ -613,9 +715,7 @@ export default async function JobDetailsPage({
                   Age Limit
                 </p>
                 <p className="break-words text-sm font-bold leading-snug text-slate-900">
-                  {noticeDetailsPending
-                    ? "As per official notification"
-                    : ageLimitLabel(job.eligibility.minAge, job.eligibility.maxAge)}
+                  <BilingualValue english={ageLimitText} hindi={hindiFor(ageLimitText)} />
                 </p>
               </div>
             </div>
@@ -626,7 +726,7 @@ export default async function JobDetailsPage({
                   Age Relaxation
                 </p>
                 <p className="break-words text-sm font-semibold leading-relaxed text-slate-900">
-                  {job.eligibility.ageRelaxation}
+                  <BilingualValue english={job.eligibility.ageRelaxation} hindi={hindiFor(job.eligibility.ageRelaxation)} />
                 </p>
               </div>
             )}
@@ -636,7 +736,7 @@ export default async function JobDetailsPage({
           {job.content.eligibility && (
             <section className={`${cardFont.className} job-detail-panel mt-5 rounded-xl2 border border-ink-900/10 bg-white p-5 shadow-card sm:p-7`}>
               <h2 className="job-section-heading mb-4 font-display text-lg font-extrabold tracking-tight text-ink-900">
-                Eligibility Details
+                Eligibility Details | पात्रता विवरण
               </h2>
 
                 {eligibilityRows ? (
@@ -669,10 +769,10 @@ export default async function JobDetailsPage({
                                     : "text-emerald-700"
                           }`}
                         >
-                          {row.label}
+                          <BilingualValue english={row.label} hindi={hindiFor(row.label)} />
                         </p>
                         <p className="eligibility-specification-value break-words text-sm font-bold leading-relaxed text-slate-900">
-                          {row.value}
+                          <BilingualValue english={row.value} hindi={hindiFor(row.value)} />
                         </p>
                       </div>
                     ))}
@@ -685,6 +785,15 @@ export default async function JobDetailsPage({
                         __html: job.content.eligibility,
                       }}
                     />
+                    {eligibilityHindiText && (
+                      <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
+                        <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-indigo-800">Hindi Translation | हिंदी अनुवाद</p>
+                        <div lang="hi" className="whitespace-pre-line break-words text-sm leading-relaxed text-slate-700">{eligibilityHindiText}</div>
+                      </div>
+                    )}
+                    {!eligibilityHindiComplete && eligibilityTextLines.length > 0 && (
+                      <p className="mt-3 text-xs text-slate-500">Hindi translation for this full block is temporarily unavailable because the translation service reached its free daily limit.</p>
+                    )}
                   </div>
                 )}
             </section>
@@ -693,18 +802,29 @@ export default async function JobDetailsPage({
           {job.content.additionalDetails?.trim() && (
             <section className={`${cardFont.className} job-detail-panel mt-5 rounded-xl2 border border-ink-900/10 bg-white p-5 shadow-card sm:p-7`}>
               <h2 className="job-section-heading mb-4 font-display text-lg font-extrabold tracking-tight text-ink-900">
-                Additional Recruitment Information
+                Additional Recruitment Information | अतिरिक्त भर्ती जानकारी
               </h2>
               <div className="whitespace-pre-line break-words text-sm leading-relaxed text-ink-800">
                 {job.content.additionalDetails}
               </div>
+              {additionalHindiText && (
+                <div className="mt-5 border-t border-slate-200 pt-4">
+                  <h3 className="mb-3 text-sm font-extrabold text-indigo-800">Hindi Translation | हिंदी अनुवाद</h3>
+                  <div lang="hi" className="whitespace-pre-line break-words text-sm leading-relaxed text-slate-700">
+                    {additionalHindiText}
+                  </div>
+                </div>
+              )}
+              {!additionalHindiComplete && additionalSourceLines.some((line) => /[A-Za-z]{2,}/.test(line) && !/[\u0900-\u097F]/.test(line)) && (
+                <p className="mt-3 text-xs text-slate-500">Hindi translation for the full guide is temporarily unavailable because the translation service reached its free daily limit.</p>
+              )}
             </section>
           )}
 
 {/* Share */}
           <section className="job-detail-panel mt-5 rounded-xl2 border border-ink-900/10 bg-white p-5 shadow-card sm:p-7">
             <h2 className="mb-3 font-display text-lg font-bold text-ink-900">
-              Share this Job
+              Share this Job | यह भर्ती साझा करें
             </h2>
 
             <ShareButtons
