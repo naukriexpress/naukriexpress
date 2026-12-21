@@ -145,7 +145,7 @@ export default function HighestVacancyJobs({
               id="highest-vacancy-heading"
               className="highest-vacancy-heading font-display text-lg font-black tracking-tight text-ink-900 sm:text-xl"
             >
-              Highest Vacancy Jobs
+              Highest Vacancy Jobs | सर्वाधिक रिक्तियों वाली नौकरियाँ
             </h2>
           </div>
 

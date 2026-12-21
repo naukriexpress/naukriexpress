@@ -1,6 +1,7 @@
 import { cache } from "react";
 import * as local from "./db.local";
 import type { HomepageJobSummary, JobFilters, JobPosting } from "./types";
+import { addBilingualTitles, getBilingualTitle } from "./bilingual-title";
 
 // Whenever DATABASE_URL is present (e.g. set in Vercel or .env.local from
 // your Supabase connection string), every function below reads/writes
@@ -31,31 +32,37 @@ export async function getJobById(id: string): Promise<JobPosting | undefined> {
 
 // Reuse the same per-request lookup between generateMetadata and the page body.
 export const getJobBySlug = cache(async (slug: string): Promise<JobPosting | undefined> => {
-  if (usePg()) return (await import("./db.pg")).getJobBySlug(slug);
-  return local.getJobBySlug(slug);
+  const job = usePg()
+    ? await (await import("./db.pg")).getJobBySlug(slug)
+    : await local.getJobBySlug(slug);
+  return job ? { ...job, title: await getBilingualTitle(job.title) } : undefined;
 });
 
 export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
-  if (usePg()) return (await import("./db.pg")).getHomepageJobSummaries();
-
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
-  const jobs = await local.getAllJobsRaw();
-  return jobs
-    .filter((job) => job.status === "published" && job.dates.lastDate !== undefined && job.dates.lastDate >= today)
-    .map((job) => ({
-      id: job.id,
-      slug: job.slug,
-      title: job.title,
-      organization: job.organization,
-      jobType: job.jobType,
-      status: job.status,
-      noticeDetailsPending: job.noticeDetailsPending,
-      totalVacancies: job.totalVacancies,
-      vacancyBreakdown: job.vacancyBreakdown.map((row) => ({ count: row.count })),
-      dates: { lastDate: job.dates.lastDate },
-    }));
+  let summaries: HomepageJobSummary[];
+  if (usePg()) {
+    summaries = await (await import("./db.pg")).getHomepageJobSummaries();
+  } else {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+    const jobs = await local.getAllJobsRaw();
+    summaries = jobs
+      .filter((job) => job.status === "published" && job.dates.lastDate !== undefined && job.dates.lastDate >= today)
+      .map((job) => ({
+        id: job.id,
+        slug: job.slug,
+        title: job.title,
+        organization: job.organization,
+        jobType: job.jobType,
+        status: job.status,
+        noticeDetailsPending: job.noticeDetailsPending,
+        totalVacancies: job.totalVacancies,
+        vacancyBreakdown: job.vacancyBreakdown.map((row) => ({ count: row.count })),
+        dates: { lastDate: job.dates.lastDate },
+      }));
+  }
+  return addBilingualTitles(summaries);
 }
 
 export async function incrementViews(id: string): Promise<void> {
@@ -66,8 +73,10 @@ export async function incrementViews(id: string): Promise<void> {
 export async function queryJobs(
   filters: JobFilters
 ): Promise<{ results: JobPosting[]; total: number }> {
-  if (usePg()) return (await import("./db.pg")).queryJobs(filters);
-  return local.queryJobs(filters);
+  const result = usePg()
+    ? await (await import("./db.pg")).queryJobs(filters)
+    : await local.queryJobs(filters);
+  return { ...result, results: await addBilingualTitles(result.results) };
 }
 
 export async function getStats() {

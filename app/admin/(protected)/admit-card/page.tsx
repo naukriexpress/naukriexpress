@@ -111,17 +111,18 @@ export default function AdminAdmitCardPage() {
       >
         <div>
           <label className="mb-1 block text-sm font-medium text-gray-700">
-            Admit Card Title
+            Admit Card Title (Hindi)
           </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Bombay High Court Clerk Admit Card 2026"
+            placeholder="उदा. बॉम्बे हाईकोर्ट क्लर्क प्रवेश पत्र २०२६"
             maxLength={300}
             className="w-full rounded-lg border p-2 text-gray-900"
             required
           />
+          <p className="mt-1 text-xs text-gray-500">हिंदी में नाम डालें। वेबसाइट पर English | हिंदी दोनों दिखेंगे।</p>
         </div>
 
         <div>

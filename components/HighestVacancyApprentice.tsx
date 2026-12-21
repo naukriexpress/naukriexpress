@@ -142,7 +142,7 @@ export default function HighestVacancyApprentice({
                 id="highest-vacancy-apprentice-heading"
                 className="highest-vacancy-heading font-display text-lg font-black tracking-tight text-ink-900 sm:text-xl"
               >
-                Highest Vacancy Apprentice
+                Highest Vacancy Apprentice | सर्वाधिक अप्रेंटिसशिप भर्तियाँ
               </h2>
             </div>
           </div>
