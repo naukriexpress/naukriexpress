@@ -1,9 +1,11 @@
 "use server";
 
+import { waitUntil } from "@vercel/functions";
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createSession, destroySession, verifyCredentials } from "./auth";
-import { createJob, deleteJob, getJobById, updateJob } from "./db";
+import { createJob, deleteJob, getAllJobsRaw, getJobById, updateJob } from "./db";
+import { buildJobHindiTranslations } from "./bilingual-title";
 import { stripChatGptUtmSource } from "./url-utils";
 import type {
   Category,
@@ -170,9 +172,35 @@ function buildJobFromForm(formData: FormData) {
   return job;
 }
 
+function scheduleHindiTranslation(
+  id: string,
+  slug: string,
+  source: Parameters<typeof buildJobHindiTranslations>[0]
+) {
+  const task = buildJobHindiTranslations(source)
+    .then(async (hindiTranslations) => {
+      if (Object.keys(hindiTranslations).length === 0) return;
+      await updateJob(id, { hindiTranslations });
+      revalidateTag("homepage-job-highlights");
+      revalidatePath(`/jobs/${slug}`);
+    })
+    .catch((error: unknown) => {
+      console.error("Background Hindi translation failed:", error);
+    });
+
+  // Vercel waitUntil keeps this short task alive without making the admin
+  // wait for external translation calls. Fall back to a detached task locally.
+  try {
+    waitUntil(task);
+  } catch {
+    void task;
+  }
+}
+
 export async function createJobAction(formData: FormData) {
   const job = buildJobFromForm(formData);
   const created = await createJob(job);
+  scheduleHindiTranslation(created.id, created.slug, job);
 
   revalidateTag("homepage-job-highlights");
   revalidatePath("/admin/jobs");
@@ -188,7 +216,8 @@ export async function createJobAction(formData: FormData) {
 
 export async function updateJobAction(id: string, formData: FormData) {
   const job = buildJobFromForm(formData);
-  await updateJob(id, job);
+  const updated = await updateJob(id, job);
+  if (updated) scheduleHindiTranslation(updated.id, updated.slug, job);
 
   revalidateTag("homepage-job-highlights");
   revalidatePath("/admin/jobs");
@@ -200,6 +229,46 @@ export async function updateJobAction(id: string, formData: FormData) {
   const adminPath =
     job.jobType === "apprenticeship" ? "/admin/apprentice" : "/admin/jobs";
   redirect(`${adminPath}?updated=${id}`);
+}
+
+export async function backfillHindiTranslationsAction(formData: FormData) {
+  const scope = String(formData.get("scope") || "jobs");
+  const isApprentice = scope === "apprentice";
+  const adminPath = isApprentice ? "/admin/apprentice" : "/admin/jobs";
+
+  const task = (async () => {
+    const allJobs = await getAllJobsRaw();
+    const candidates = allJobs
+      .filter((job) => isApprentice
+        ? job.jobType === "apprenticeship"
+        : job.jobType !== "apprenticeship")
+      .filter((job) => Object.keys(job.hindiTranslations || {}).length === 0)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5);
+
+    for (const job of candidates) {
+      const hindiTranslations = await buildJobHindiTranslations(job);
+      if (Object.keys(hindiTranslations).length === 0) break;
+      await updateJob(job.id, { hindiTranslations });
+    }
+
+    if (candidates.length > 0) {
+      revalidateTag("homepage-job-highlights");
+      revalidatePath("/jobs");
+      revalidatePath("/apprentice");
+      revalidatePath("/");
+    }
+  })().catch((error: unknown) => {
+    console.error("Hindi backfill batch failed:", error);
+  });
+
+  try {
+    waitUntil(task);
+  } catch {
+    void task;
+  }
+
+  redirect(`${adminPath}?hindiBackfill=started`);
 }
 
 export async function deleteJobAction(formData: FormData) {

@@ -1,4 +1,5 @@
 import ApprenticeJobsList from "@/components/ApprenticeJobsList";
+import { queryJobs } from "@/lib/db";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -22,7 +23,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ApprenticePage() {
+export const revalidate = 60;
+
+export default async function ApprenticePage() {
+  const { results, total } = await queryJobs({
+    status: "published",
+    sort: "latest",
+    page: 1,
+    pageSize: 24,
+    jobType: ["apprenticeship"],
+  });
+
   return (
     <main className="container-page py-8">
       <div className="mb-6">
@@ -31,7 +42,7 @@ export default function ApprenticePage() {
         </h1>
       </div>
 
-      <ApprenticeJobsList />
+      <ApprenticeJobsList initialJobs={results} total={total} />
     </main>
   );
 }

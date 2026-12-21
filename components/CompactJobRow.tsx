@@ -64,8 +64,13 @@ export default function CompactJobRow({ job }: { job: JobPosting }) {
         </span>
       </span>
 
-      <span className={`highest-vacancy-job-title line-clamp-2 min-w-0 flex-1 whitespace-normal break-words text-[13px] font-extrabold leading-snug sm:text-[15px] lg:text-[17px] ${titleClass}`}>
-        {job.title}
+      <span className={`highest-vacancy-job-title min-w-0 flex-1 whitespace-normal break-words text-[13px] font-extrabold leading-snug sm:text-[15px] lg:text-[17px] ${titleClass}`}>
+        <span className="block">{job.title}</span>
+        {job.hindiTranslations?.[job.title.trim()] && (
+          <span lang="hi" className="mt-0.5 block text-[11px] font-medium leading-snug text-slate-600">
+            {job.hindiTranslations[job.title.trim()]}
+          </span>
+        )}
       </span>
 
       <span className="ml-auto flex shrink-0 flex-col items-end justify-center gap-1">

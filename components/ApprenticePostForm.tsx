@@ -5,6 +5,7 @@ import { createJobAction } from "@/lib/actions";
 import { JOB_LOCATION_OPTIONS } from "@/lib/locations";
 import RichTextEditor from "@/components/RichTextEditor";
 import { stripChatGptUtmSource } from "@/lib/url-utils";
+import SubmitButton from "@/components/SubmitButton";
 
 type Trade = {
   id: number;
@@ -157,136 +158,92 @@ export default function ApprenticePostForm() {
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-lg font-bold">Trade / Post Details</h3>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] border-collapse text-sm">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border p-3">Sr. No.</th>
-                <th className="border p-3 text-left">Trade Name *</th>
-                <th className="border p-3 text-left">Required Qualification</th>
-                <th className="border p-3 text-left">Positions *</th>
-                <th className="border p-3 text-left">Apply Online Link</th>
-                <th className="border p-3">Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {trades.map((trade, index) => (
-                <tr key={trade.id}>
-                  <td className="border p-2 text-center">{index + 1}</td>
-
-                  <td className="border p-2">
-                    <input
-                      name="vacancy_post"
-                      required
-                      value={trade.title}
-                      onChange={(event) =>
-                        updateTrade(trade.id, "title", event.target.value)
-                      }
-                      className={inputClass}
-                      placeholder="Electrician / Wireman"
-                    />
-                    <input
-                      type="hidden"
-                      name="vacancy_category"
-                      value=""
-                    />
-                  </td>
-
-                  <td className="border p-2">
-                    <input
-                      name="vacancy_qualification"
-                      value={trade.qualification}
-                      onChange={(event) =>
-                        updateTrade(trade.id, "qualification", event.target.value)
-                      }
-                      className={inputClass}
-                      placeholder="e.g. 10th Pass / ITI in Fitter"
-                    />
-                  </td>
-
-                  <td className="border p-2">
-                    <input
-                      name="vacancy_count"
-                      type="number"
-                      min="0"
-                      step="1"
-                      required
-                      value={trade.positions}
-                      onChange={(event) =>
-                        updateTrade(
-                          trade.id,
-                          "positions",
-                          event.target.value
-                        )
-                      }
-                      className={inputClass}
-                    />
-                  </td>
-
-                  <td className="border p-2">
-                    <input
-                      name="vacancy_applyOnline"
-                      type="url"
-                      value={trade.applyOnline}
-                      onChange={(event) =>
-                        updateTrade(
-                          trade.id,
-                          "applyOnline",
-                          event.target.value
-                        )
-                      }
-                      onBlur={(event) =>
-                        updateTrade(
-                          trade.id,
-                          "applyOnline",
-                          stripChatGptUtmSource(event.currentTarget.value)
-                        )
-                      }
-                      className={inputClass}
-                      placeholder="https://..."
-                    />
-                  </td>
-
-                  <td className="border p-2 text-center">
-                    <button
-                      type="button"
-                      onClick={() => deleteRow(trade.id)}
-                      disabled={trades.length === 1}
-                      className="rounded bg-red-600 px-3 py-2 text-white disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-
-            <tfoot>
-              <tr className="bg-gray-50 font-bold">
-                <td colSpan={3} className="border p-3">
-                  Total Positions
-                </td>
-                <td className="border p-3 text-green-700">
-                  {totalPositions}
-                </td>
-                <td colSpan={2} className="border p-3">
-                  {trades.length} Trade(s)
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+        <div>
+          <h3 className="text-lg font-bold">Trade / Post Details</h3>
+          <p className="mt-1 text-xs text-gray-500">Each trade is shown as a separate card on mobile. Enter names and qualifications in English.</p>
         </div>
 
-        <button
-          type="button"
-          onClick={addRow}
-          className="rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700"
-        >
-          + Add Trade
-        </button>
+        <div className="space-y-3">
+          {trades.map((trade, index) => (
+            <div key={trade.id} className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 sm:grid-cols-2 lg:grid-cols-6">
+              <div className="flex items-center justify-between sm:col-span-2 lg:col-span-6">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-gray-500">Trade {index + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => deleteRow(trade.id)}
+                  disabled={trades.length === 1}
+                  className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Delete
+                </button>
+              </div>
+
+              <label className="min-w-0 sm:col-span-2 lg:col-span-2">
+                <span className="mb-1 block text-xs font-semibold text-gray-600">Trade Name *</span>
+                <input
+                  name="vacancy_post"
+                  required
+                  value={trade.title}
+                  onChange={(event) => updateTrade(trade.id, "title", event.target.value)}
+                  className={inputClass}
+                  placeholder="Electrician / Wireman"
+                />
+                <input type="hidden" name="vacancy_category" value="" />
+              </label>
+
+              <label className="min-w-0 sm:col-span-2 lg:col-span-2">
+                <span className="mb-1 block text-xs font-semibold text-gray-600">Required Qualification</span>
+                <input
+                  name="vacancy_qualification"
+                  value={trade.qualification}
+                  onChange={(event) => updateTrade(trade.id, "qualification", event.target.value)}
+                  className={inputClass}
+                  placeholder="10th Pass / ITI in Fitter"
+                />
+              </label>
+
+              <label className="min-w-0">
+                <span className="mb-1 block text-xs font-semibold text-gray-600">Positions *</span>
+                <input
+                  name="vacancy_count"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={trade.positions}
+                  onChange={(event) => updateTrade(trade.id, "positions", event.target.value)}
+                  className={inputClass}
+                />
+              </label>
+
+              <label className="min-w-0 sm:col-span-2 lg:col-span-1">
+                <span className="mb-1 block text-xs font-semibold text-gray-600">Apply Online Link</span>
+                <input
+                  name="vacancy_applyOnline"
+                  type="url"
+                  value={trade.applyOnline}
+                  onChange={(event) => updateTrade(trade.id, "applyOnline", event.target.value)}
+                  onBlur={(event) => updateTrade(trade.id, "applyOnline", stripChatGptUtmSource(event.currentTarget.value))}
+                  className={inputClass}
+                  placeholder="https://..."
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={addRow}
+            className="rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700"
+          >
+            + Add Trade
+          </button>
+          <div className="rounded-lg bg-green-50 px-4 py-2.5 text-sm font-bold text-green-800">
+            Total Positions: {totalPositions.toLocaleString("en-IN")}
+          </div>
+        </div>
       </section>
 
       <section className="space-y-4">
@@ -522,12 +479,10 @@ export default function ApprenticePostForm() {
         </div>
       </section>
 
-      <button
-        type="submit"
-        className="w-full rounded-lg bg-green-600 px-6 py-3 font-bold text-white hover:bg-green-700 sm:w-auto"
-      >
-        Save & Publish Apprentice Recruitment
-      </button>
+      <SubmitButton
+        label="Save & Publish Apprentice Recruitment"
+        className="w-full rounded-lg bg-green-600 px-6 py-3 font-bold text-white hover:bg-green-700 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+      />
 
       <p className="text-xs text-gray-500">
         Recruitment details are saved through the existing job database
