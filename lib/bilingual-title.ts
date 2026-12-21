@@ -347,7 +347,15 @@ export async function buildJobHindiTranslations(
     add(line);
   }
 
-  if (!values.size) return {};
-  const translated = await translateHindiBatch(Array.from(values));
-  return Object.fromEntries(translated.entries());
+  const sourceValues = Array.from(values);
+  if (!sourceValues.length) return { __complete: "1" };
+
+  // Save successful individual fields even if a long guide reaches the daily
+  // provider quota. Long Hindi blocks are rendered only when every line exists.
+  const translated = await translateHindiBatch(sourceValues);
+  const output = Object.fromEntries(translated.entries());
+  if (sourceValues.every((value) => translated.has(value))) {
+    output.__complete = "1";
+  }
+  return output;
 }

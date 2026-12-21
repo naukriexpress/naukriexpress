@@ -242,7 +242,7 @@ export async function backfillHindiTranslationsAction(formData: FormData) {
       .filter((job) => isApprentice
         ? job.jobType === "apprenticeship"
         : job.jobType !== "apprenticeship")
-      .filter((job) => Object.keys(job.hindiTranslations || {}).length === 0)
+      .filter((job) => job.hindiTranslations?.__complete !== "1")
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 5);
 

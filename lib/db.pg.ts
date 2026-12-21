@@ -544,6 +544,9 @@ export async function updateJob(
     seo: { ...existing.seo, ...input.seo },
     hindiTranslations: { ...(existing.hindiTranslations || {}), ...(input.hindiTranslations || {}) },
   };
+  if (input.hindiTranslations && input.hindiTranslations.__complete !== "1") {
+    delete merged.hindiTranslations?.__complete;
+  }
 
   let slug = existing.slug;
   if (input.title && input.title !== existing.title) {
