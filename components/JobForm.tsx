@@ -52,8 +52,9 @@ export default function JobForm({
       {/* Basic Information */}
       <Section title="Basic Information" hint="The core details candidates see first.">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Job Title" required>
-            <input name="title" defaultValue={job?.title} required placeholder="e.g. Maharashtra Police Constable Recruitment 2026" className={inputCls} />
+          <Field label="Job Title (Hindi)" required>
+            <input name="title" defaultValue={job?.title} required placeholder="उदा. महाराष्ट्र पुलिस कांस्टेबल भर्ती २०२६" className={inputCls} />
+            <p className="mt-1 text-xs text-ink-700/60">हिंदी में शीर्षक लिखें। वेबसाइट पर यह English | हिंदी के रूप में दिखेगा।</p>
           </Field>
           <Field label="Organization Name" required>
             <input name="organization" defaultValue={job?.organization} required placeholder="e.g. Maharashtra Police Department" className={inputCls} />
