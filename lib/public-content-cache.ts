@@ -1,6 +1,5 @@
 import { unstable_cache } from "next/cache";
 import { getPool } from "@/lib/pgClient";
-import { addBilingualTitles } from "@/lib/bilingual-title";
 import type { PoolClient } from "pg";
 import educationDirectory from "@/data/educationDirectory.json";
 import admitCardLinksSnapshot from "@/data/admit-card-links.json";
@@ -242,9 +241,9 @@ const cachedSiteUpdates = unstable_cache(
   { revalidate: 120, tags: ["site-updates"] }
 );
 
-export async function getPublicSiteUpdates(category?: SiteUpdateCategory): Promise<SiteUpdateItem[]> {
+export function getPublicSiteUpdates(category?: SiteUpdateCategory): Promise<SiteUpdateItem[]> {
   if (category === "education") return getEducationDirectory();
-  return addBilingualTitles(await cachedSiteUpdates(category ?? "all"));
+  return cachedSiteUpdates(category ?? "all");
 }
 
 type EducationSeedExam = {
@@ -398,7 +397,7 @@ export async function getEducationDirectory(): Promise<SiteUpdateItem[]> {
     };
   });
 
-  return addBilingualTitles([...dynamicRecords, ...staticRecords]);
+  return [...dynamicRecords, ...staticRecords];
 }
 
 type AdmitCardSnapshotItem = AdmitCardLink & { created_at: string };
@@ -453,6 +452,6 @@ const cachedAdmitCards = unstable_cache(
   { revalidate: 120, tags: ["admit-cards"] }
 );
 
-export async function getPublicAdmitCardLinks(): Promise<AdmitCardLink[]> {
-  return addBilingualTitles(await cachedAdmitCards());
+export function getPublicAdmitCardLinks(): Promise<AdmitCardLink[]> {
+  return cachedAdmitCards();
 }

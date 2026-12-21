@@ -35,8 +35,6 @@ export interface JobPosting {
   id: string;
   slug: string;
   title: string;
-  /** Persisted English-to-Hindi values keyed by the exact English source text. */
-  hindiTranslations?: Record<string, string>;
   organization: string;
   department: string;
   advertisementNumber: string;
@@ -104,26 +102,11 @@ export interface HomepageJobSummary {
   slug: string;
   title: string;
   organization: string;
-  hindiTranslations?: Record<string, string>;
   jobType: JobType;
   status: JobStatus;
   noticeDetailsPending?: boolean;
   totalVacancies: number;
   vacancyBreakdown: { count: number }[];
-  dates: { lastDate?: string };
-}
-
-export interface AdminJobSummary {
-  id: string;
-  slug: string;
-  title: string;
-  organization: string;
-  jobType: JobType;
-  status: JobStatus;
-  featured: boolean;
-  views: number;
-  tradeCount: number;
-  createdAt: string;
   dates: { lastDate?: string };
 }
 

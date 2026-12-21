@@ -1,8 +1,7 @@
 import { unstable_cache } from "next/cache";
-import { randomUUID } from "crypto";
 import { getPool } from "./pgClient";
 import { slugify } from "./db.local";
-import type { AdminJobSummary, HomepageJobSummary, JobFilters, JobPosting, VacancyRow } from "./types";
+import type { HomepageJobSummary, JobFilters, JobPosting, VacancyRow } from "./types";
 
 // This file mirrors lib/db.local.ts function-for-function, but reads/writes
 // PostgreSQL (Supabase) instead of a local JSON file. lib/db.ts picks this
@@ -32,10 +31,6 @@ function mapJobRow(row: any, vacancyRows: VacancyRow[]): JobPosting {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    hindiTranslations:
-      row.hindi_translations && typeof row.hindi_translations === "object"
-        ? row.hindi_translations as Record<string, string>
-        : {},
     organization: row.organization,
     department: row.department || undefined,
     advertisementNumber: row.advertisement_number || "",
@@ -127,46 +122,6 @@ async function ensureUniqueSlug(base: string, excludeId?: string): Promise<strin
   }
 }
 
-export async function getAdminJobSummaries(): Promise<AdminJobSummary[]> {
-  const pool = getPool();
-  const { rows } = await pool.query(
-    `select
-       j.id, j.slug, j.title, j.organization, j.job_type,
-       ${RESOLVED_STATUS_SQL} as effective_status,
-       j.featured, j.views, j.created_at, j.last_date,
-       count(v.id)::int as trade_count
-     from jobs j
-     left join job_vacancy_rows v on v.job_id = j.id
-     group by j.id
-     order by j.created_at desc`
-  );
-
-  return rows.map((row) => ({
-    id: String(row.id),
-    slug: String(row.slug),
-    title: String(row.title),
-    organization: String(row.organization),
-    jobType: row.job_type,
-    status: row.effective_status,
-    featured: row.featured === true,
-    views: Number(row.views) || 0,
-    tradeCount: Number(row.trade_count) || 0,
-    createdAt: new Date(row.created_at).toISOString(),
-    dates: { lastDate: toIsoDate(row.last_date) },
-  }));
-}
-
-export async function getTotalVisitors(): Promise<number> {
-  const pool = getPool();
-  try {
-    const { rows } = await pool.query(`select total_visitors from site_stats where id = 1`);
-    return Number(rows[0]?.total_visitors ?? 0);
-  } catch (error) {
-    if ((error as { code?: string })?.code === "42P01") return 0;
-    throw error;
-  }
-}
-
 export async function getAllJobsRaw(): Promise<JobPosting[]> {
   const pool = getPool();
   const { rows } = await pool.query(
@@ -211,7 +166,7 @@ const cachedHomepageJobSummaries = unstable_cache(
     `;
     const { rows } = await pool.query(
       `SELECT
-         j.id, j.slug, j.title, j.organization, j.hindi_translations, j.job_type,
+         j.id, j.slug, j.title, j.organization, j.job_type,
          ${resolvedStatus} AS effective_status,
          j.notice_details_pending, j.total_vacancies, j.last_date,
          COALESCE(
@@ -231,10 +186,6 @@ const cachedHomepageJobSummaries = unstable_cache(
       slug: String(row.slug),
       title: String(row.title),
       organization: String(row.organization),
-      hindiTranslations:
-        row.hindi_translations && typeof row.hindi_translations === "object"
-          ? row.hindi_translations as Record<string, string>
-          : {},
       jobType: row.job_type,
       status: row.effective_status,
       noticeDetailsPending: row.notice_details_pending === true,
@@ -433,7 +384,7 @@ export async function createJob(
   input: Omit<JobPosting, "id" | "slug" | "createdAt" | "updatedAt" | "views">
 ): Promise<JobPosting> {
   const pool = getPool();
-  const baseSlug = slugify(`${input.title}-${input.organization}`) || `job-${randomUUID().slice(0, 8)}`;
+  const baseSlug = slugify(`${input.title}-${input.organization}`);
   const slug = await ensureUniqueSlug(baseSlug);
 
   const { rows } = await pool.query(
@@ -446,7 +397,7 @@ export async function createJob(
       apply_online_url, official_notification_url, official_website_url,
       content_eligibility, content_additional_details,
       seo_title, seo_meta_description,
-      featured, status, publish_at, last_date_extended, notice_details_pending, hindi_translations
+      featured, status, publish_at, last_date_extended, notice_details_pending
     ) values (
       $1,$2,$3,$4,$5,$6,
       $7,$8,$9,$10,
@@ -457,7 +408,7 @@ export async function createJob(
       $26,$27,
       $28,$29,
       $30,$31,$32,
-      $33,$34,$35
+      $33,$34
     ) returning *, ${RESOLVED_STATUS_SQL} as effective_status`,
     [
       slug, input.title, input.organization, input.department || null, input.advertisementNumber || null, input.logoUrl || null,
@@ -472,57 +423,27 @@ export async function createJob(
       input.seo.title || null, input.seo.metaDescription || null,
       input.featured, input.status, input.publishAt || null,
       input.lastDateExtended === true, input.noticeDetailsPending === true,
-      input.hindiTranslations || {},
     ]
   );
 
   const job = rows[0];
-  await insertVacancyRows(job.id, input.vacancyBreakdown, false);
-  return mapJobRow(job, input.vacancyBreakdown);
+  await insertVacancyRows(job.id, input.vacancyBreakdown);
+  const vacancyMap = await fetchVacancyRowsForJobs([job.id]);
+  return mapJobRow(job, vacancyMap.get(job.id) || []);
 }
 
-async function insertVacancyRows(
-  jobId: string,
-  rows: VacancyRow[],
-  replaceExisting = true
-) {
-  const validRows = rows.filter((row) => row.post?.trim());
+async function insertVacancyRows(jobId: string, rows: VacancyRow[]) {
   const pool = getPool();
-
-  if (replaceExisting) {
-    await pool.query(`delete from job_vacancy_rows where job_id = $1`, [jobId]);
+  await pool.query(`delete from job_vacancy_rows where job_id = $1`, [jobId]);
+  let i = 0;
+  for (const row of rows) {
+    if (!row.post?.trim()) continue;
+    await pool.query(
+      `insert into job_vacancy_rows (job_id, post, qualification, category, count, sort_order, apply_online_url) values ($1,$2,$3,$4,$5,$6,$7)`,
+      [jobId, row.post, row.qualification || null, row.category || "", row.count || 0, i, row.applyOnline || null]
+    );
+    i++;
   }
-  if (validRows.length === 0) return;
-
-  const posts = validRows.map((row) => row.post.trim());
-  const qualifications = validRows.map((row) => row.qualification?.trim() || "");
-  const categories = validRows.map((row) => row.category || "");
-  const counts = validRows.map((row) => Math.max(0, Number(row.count) || 0));
-  const links = validRows.map((row) => row.applyOnline || "");
-
-  await pool.query(
-    `insert into job_vacancy_rows (
-       job_id, post, qualification, category, count, sort_order, apply_online_url
-     )
-     select
-       $1::uuid,
-       row_data.post,
-       nullif(row_data.qualification, ''),
-       row_data.category,
-       row_data.position_count,
-       row_data.ordinality::int - 1,
-       nullif(row_data.apply_online_url, '')
-     from unnest(
-       $2::text[],
-       $3::text[],
-       $4::text[],
-       $5::int[],
-       $6::text[]
-     ) with ordinality as row_data(
-       post, qualification, category, position_count, apply_online_url, ordinality
-     )`,
-    [jobId, posts, qualifications, categories, counts, links]
-  );
 }
 
 export async function updateJob(
@@ -542,15 +463,11 @@ export async function updateJob(
     links: { ...existing.links, ...input.links },
     content: { ...existing.content, ...input.content },
     seo: { ...existing.seo, ...input.seo },
-    hindiTranslations: { ...(existing.hindiTranslations || {}), ...(input.hindiTranslations || {}) },
   };
-  if (input.hindiTranslations && input.hindiTranslations.__complete !== "1") {
-    delete merged.hindiTranslations?.__complete;
-  }
 
   let slug = existing.slug;
   if (input.title && input.title !== existing.title) {
-    const base = slugify(`${input.title}-${merged.organization}`) || `job-${id.toLowerCase().slice(0, 8)}`;
+    const base = slugify(`${input.title}-${merged.organization}`);
     slug = await ensureUniqueSlug(base, id);
   }
 
@@ -565,9 +482,8 @@ export async function updateJob(
       content_eligibility=$26, content_additional_details=$27,
       seo_title=$28, seo_meta_description=$29,
       featured=$30, status=$31, publish_at=$32,
-      last_date_extended=$33, notice_details_pending=$34,
-      hindi_translations=$35
-    where id = $36
+      last_date_extended=$33, notice_details_pending=$34
+    where id = $35
     returning *, ${RESOLVED_STATUS_SQL} as effective_status`,
     [
       slug, merged.title, merged.organization, merged.department || null, merged.advertisementNumber || null, merged.logoUrl || null,
@@ -582,7 +498,6 @@ export async function updateJob(
       merged.seo.title || null, merged.seo.metaDescription || null,
       merged.featured, merged.status, merged.publishAt || null,
       merged.lastDateExtended === true, merged.noticeDetailsPending === true,
-      merged.hindiTranslations || {},
       id,
     ]
   );
@@ -590,10 +505,11 @@ export async function updateJob(
   if (rows.length === 0) return undefined;
 
   if (input.vacancyBreakdown) {
-    await insertVacancyRows(id, input.vacancyBreakdown, true);
+    await insertVacancyRows(id, input.vacancyBreakdown);
   }
 
-  return mapJobRow(rows[0], merged.vacancyBreakdown);
+  const vacancyMap = await fetchVacancyRowsForJobs([id]);
+  return mapJobRow(rows[0], vacancyMap.get(id) || merged.vacancyBreakdown);
 }
 
 export async function deleteJob(id: string): Promise<boolean> {

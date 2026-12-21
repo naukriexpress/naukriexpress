@@ -12,12 +12,12 @@ const GROUPS: Array<{
   href: string;
   icon: "card" | "result" | "book" | "education" | "answerKey" | "scholarship";
 }> = [
-  { key: "admitCards", title: "Admit Card | प्रवेश पत्र", href: "/admit-card", icon: "card" },
-  { key: "results", title: "Results | परिणाम", href: "/results", icon: "result" },
-  { key: "syllabus", title: "Syllabus | पाठ्यक्रम", href: "/syllabus", icon: "book" },
-  { key: "education", title: "Education | शिक्षा", href: "/education", icon: "education" },
-  { key: "answerKey", title: "Answer Key | उत्तर कुंजी", href: "/answer-key", icon: "answerKey" },
-  { key: "scholarship", title: "Scholarship | छात्रवृत्ति", href: "/scholarship", icon: "scholarship" },
+  { key: "admitCards", title: "Admit Card", href: "/admit-card", icon: "card" },
+  { key: "results", title: "Results", href: "/results", icon: "result" },
+  { key: "syllabus", title: "Syllabus", href: "/syllabus", icon: "book" },
+  { key: "education", title: "Education", href: "/education", icon: "education" },
+  { key: "answerKey", title: "Answer Key", href: "/answer-key", icon: "answerKey" },
+  { key: "scholarship", title: "Scholarship", href: "/scholarship", icon: "scholarship" },
 ];
 
 function GroupIcon({ kind }: { kind: (typeof GROUPS)[number]["icon"] }) {

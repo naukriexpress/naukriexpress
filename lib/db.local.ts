@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
-import type { AdminJobSummary, JobFilters, JobPosting } from "./types";
+import type { JobFilters, JobPosting } from "./types";
 
 // NOTE: This is a file-backed store used so the site works immediately with
 // zero external setup. Every read/write is centralized here and all
@@ -78,26 +78,6 @@ function resolveEffectiveStatus(job: JobPosting): JobPosting["status"] {
 
 export function getAllJobsRaw(): JobPosting[] {
   return readAll();
-}
-
-export function getAdminJobSummaries(): AdminJobSummary[] {
-  return readAll().map((job) => ({
-    id: job.id,
-    slug: job.slug,
-    title: job.title,
-    organization: job.organization,
-    jobType: job.jobType,
-    status: resolveEffectiveStatus(job),
-    featured: job.featured,
-    views: job.views || 0,
-    tradeCount: job.vacancyBreakdown.length,
-    createdAt: job.createdAt,
-    dates: { lastDate: job.dates.lastDate },
-  }));
-}
-
-export function getTotalVisitors(): number {
-  return readVisitorCount();
 }
 
 export function getJobById(id: string): JobPosting | undefined {
@@ -273,7 +253,7 @@ export function createJob(
 ): JobPosting {
   const jobs = readAll();
   const id = nanoid(10);
-  const baseSlug = slugify(`${input.title}-${input.organization}`) || `job-${id.toLowerCase()}`;
+  const baseSlug = slugify(`${input.title}-${input.organization}`);
   const slug = ensureUniqueSlug(baseSlug);
   const now = new Date().toISOString();
   const job: JobPosting = {
@@ -296,7 +276,7 @@ export function updateJob(id: string, input: Partial<JobPosting>): JobPosting | 
 
   let nextSlug = jobs[idx].slug;
   if (input.title && input.title !== jobs[idx].title) {
-    const base = slugify(`${input.title}-${jobs[idx].organization}`) || `job-${id.toLowerCase()}`;
+    const base = slugify(`${input.title}-${jobs[idx].organization}`);
     nextSlug = ensureUniqueSlug(base, id);
   }
 

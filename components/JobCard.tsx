@@ -18,16 +18,6 @@ function ageLimitLabel(minAge?: number, maxAge?: number) {
   return "As per notification";
 }
 
-function bilingualValue(value: string, job: JobPosting): ReactNode {
-  const hindi = job.hindiTranslations?.[value.trim()];
-  return (
-    <span className="block min-w-0">
-      <span className="block break-words">{value}</span>
-      {hindi && <span lang="hi" className="mt-0.5 block text-xs font-medium leading-relaxed text-slate-600">{hindi}</span>}
-    </span>
-  );
-}
-
 function genderLabel(genders: JobPosting["eligibility"]["genders"]) {
   if (genders.includes("male") && genders.includes("female")) return "Male & Female";
   if (genders.includes("male")) return "Male only";
@@ -163,12 +153,12 @@ export default function JobCard({ job, rank }: { job: JobPosting; rank?: number 
                       {rank}
                     </span>
                     <h3 className="job-card-title line-clamp-3 min-w-0 flex-1 font-display text-base font-extrabold leading-snug tracking-tight text-slate-950 transition-colors group-hover:text-sky-700 sm:text-[17px]">
-                      {bilingualValue(job.title, job)}
+                      {job.title}
                     </h3>
                   </div>
                 ) : (
                   <h3 className="job-card-title line-clamp-3 font-display text-base font-extrabold leading-snug tracking-tight text-slate-950 transition-colors group-hover:text-sky-700 sm:text-[17px]">
-                  {bilingualValue(job.title, job)}
+                  {job.title}
                 </h3>
                 )}
               </Link>
@@ -192,33 +182,33 @@ export default function JobCard({ job, rank }: { job: JobPosting; rank?: number 
           />
           <DetailCard
             label="Location"
-            value={bilingualValue(job.location.allIndia ? "All India" : job.location.district || job.location.state, job)}
+            value={job.location.allIndia ? "All India" : job.location.district || job.location.state}
             icon="📍"
             tone="rose"
           />
           <DetailCard
             label="Qualification"
-            value={bilingualValue(qualification, job)}
+            value={qualification}
             icon="🎓"
             tone="violet"
           />
           <DetailCard
             label="Eligible Gender"
-            value={bilingualValue(genderLabel(job.eligibility.genders), job)}
+            value={genderLabel(job.eligibility.genders)}
             icon="👤"
             tone="amber"
           />
           <DetailCard
             label="Age Limit"
-            value={bilingualValue(noticeDetailsPending
+            value={noticeDetailsPending
               ? "As per official notification"
-              : ageLimitLabel(job.eligibility.minAge, job.eligibility.maxAge), job)}
+              : ageLimitLabel(job.eligibility.minAge, job.eligibility.maxAge)}
             icon="🗓️"
             tone="sky"
           />
           <DetailCard
             label="Last Date"
-            value={bilingualValue(lastDateLabel, job)}
+            value={lastDateLabel}
             icon="📅"
             tone="rose"
             extra={!noticeDetailsPending && job.lastDateExtended ? (

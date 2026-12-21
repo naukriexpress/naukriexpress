@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAdminJobSummaries, getTotalVisitors } from "@/lib/db";
-import { backfillHindiTranslationsAction, deleteJobAction, toggleExpiredAction, toggleFeaturedAction } from "@/lib/actions";
-import SubmitButton from "@/components/SubmitButton";
+import { getAllJobsRaw, getStats } from "@/lib/db";
+import { deleteJobAction, toggleExpiredAction, toggleFeaturedAction } from "@/lib/actions";
 
 export const metadata: Metadata = { title: "Manage Jobs", robots: { index: false, follow: false } };
 
@@ -19,9 +18,9 @@ function statusPill(status: string) {
 export default async function ManageJobsPage({
   searchParams,
 }: {
-  searchParams: { created?: string; updated?: string; hindiBackfill?: string };
+  searchParams: { created?: string; updated?: string };
 }) {
-  const [allJobs, totalVisitors] = await Promise.all([getAdminJobSummaries(), getTotalVisitors()]);
+  const [allJobs, stats] = await Promise.all([getAllJobsRaw(), getStats()]);
   const jobs = allJobs
     .filter((job) => job.jobType !== "apprenticeship")
     .sort(
@@ -39,27 +38,14 @@ export default async function ManageJobsPage({
           <div className="rounded-lg border border-ink-900/10 bg-white px-3 py-2 shadow-card">
             <p className="text-[11px] font-semibold text-ink-700/70">Total Website Visitors</p>
             <p className="font-display text-lg font-bold leading-tight text-ink-900">
-              {totalVisitors.toLocaleString("en-IN")}
+              {stats.totalVisitors.toLocaleString("en-IN")}
             </p>
           </div>
-          <form action={backfillHindiTranslationsAction}>
-            <input type="hidden" name="scope" value="jobs" />
-            <SubmitButton
-              label="Translate old jobs (5)"
-              className="rounded-lg border border-brand-600 px-3 py-2.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60"
-            />
-          </form>
           <Link href="/admin/jobs/new" className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
             + Add New Job
           </Link>
         </div>
       </div>
-
-      {searchParams.hindiBackfill && (
-        <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800">
-          Hindi backfill batch started for up to 5 older job posts. English remains available while translations are generated.
-        </div>
-      )}
 
       {(searchParams.created || searchParams.updated) && (
         <div className="mb-4 rounded-lg bg-leaf-50 px-4 py-2.5 text-sm font-medium text-leaf-600">

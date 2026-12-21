@@ -1,6 +1,6 @@
 import { cache } from "react";
 import * as local from "./db.local";
-import type { AdminJobSummary, HomepageJobSummary, JobFilters, JobPosting } from "./types";
+import type { HomepageJobSummary, JobFilters, JobPosting } from "./types";
 
 // Whenever DATABASE_URL is present (e.g. set in Vercel or .env.local from
 // your Supabase connection string), every function below reads/writes
@@ -24,16 +24,6 @@ export async function getAllJobsRaw(): Promise<JobPosting[]> {
   return local.getAllJobsRaw();
 }
 
-export async function getAdminJobSummaries(): Promise<AdminJobSummary[]> {
-  if (usePg()) return (await import("./db.pg")).getAdminJobSummaries();
-  return local.getAdminJobSummaries();
-}
-
-export async function getTotalVisitors(): Promise<number> {
-  if (usePg()) return (await import("./db.pg")).getTotalVisitors();
-  return local.getTotalVisitors();
-}
-
 export async function getJobById(id: string): Promise<JobPosting | undefined> {
   if (usePg()) return (await import("./db.pg")).getJobById(id);
   return local.getJobById(id);
@@ -41,38 +31,31 @@ export async function getJobById(id: string): Promise<JobPosting | undefined> {
 
 // Reuse the same per-request lookup between generateMetadata and the page body.
 export const getJobBySlug = cache(async (slug: string): Promise<JobPosting | undefined> => {
-  const job = usePg()
-    ? await (await import("./db.pg")).getJobBySlug(slug)
-    : await local.getJobBySlug(slug);
-  return job;
+  if (usePg()) return (await import("./db.pg")).getJobBySlug(slug);
+  return local.getJobBySlug(slug);
 });
 
 export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
-  let summaries: HomepageJobSummary[];
-  if (usePg()) {
-    summaries = await (await import("./db.pg")).getHomepageJobSummaries();
-  } else {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Kolkata",
-    }).format(new Date());
-    const jobs = await local.getAllJobsRaw();
-    summaries = jobs
-      .filter((job) => job.status === "published" && job.dates.lastDate !== undefined && job.dates.lastDate >= today)
-      .map((job) => ({
-        id: job.id,
-        slug: job.slug,
-        title: job.title,
-        organization: job.organization,
-        hindiTranslations: job.hindiTranslations || {},
-        jobType: job.jobType,
-        status: job.status,
-        noticeDetailsPending: job.noticeDetailsPending,
-        totalVacancies: job.totalVacancies,
-        vacancyBreakdown: job.vacancyBreakdown.map((row) => ({ count: row.count })),
-        dates: { lastDate: job.dates.lastDate },
-      }));
-  }
-  return summaries;
+  if (usePg()) return (await import("./db.pg")).getHomepageJobSummaries();
+
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const jobs = await local.getAllJobsRaw();
+  return jobs
+    .filter((job) => job.status === "published" && job.dates.lastDate !== undefined && job.dates.lastDate >= today)
+    .map((job) => ({
+      id: job.id,
+      slug: job.slug,
+      title: job.title,
+      organization: job.organization,
+      jobType: job.jobType,
+      status: job.status,
+      noticeDetailsPending: job.noticeDetailsPending,
+      totalVacancies: job.totalVacancies,
+      vacancyBreakdown: job.vacancyBreakdown.map((row) => ({ count: row.count })),
+      dates: { lastDate: job.dates.lastDate },
+    }));
 }
 
 export async function incrementViews(id: string): Promise<void> {
@@ -83,10 +66,8 @@ export async function incrementViews(id: string): Promise<void> {
 export async function queryJobs(
   filters: JobFilters
 ): Promise<{ results: JobPosting[]; total: number }> {
-  const result = usePg()
-    ? await (await import("./db.pg")).queryJobs(filters)
-    : await local.queryJobs(filters);
-  return result;
+  if (usePg()) return (await import("./db.pg")).queryJobs(filters);
+  return local.queryJobs(filters);
 }
 
 export async function getStats() {

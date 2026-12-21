@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function AdmitCardPage() {
   return (
     <InfoListingPage
-      title="Admit Card / Hall Ticket | प्रवेश पत्र / हॉल टिकट"
+      title="Admit Card / Hall Ticket"
       description="Check exam dates and download your admit card for these recruitment drives once released by the respective board."
       ctaLabel="View / Download"
     />
