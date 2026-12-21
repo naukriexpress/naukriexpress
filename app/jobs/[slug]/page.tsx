@@ -111,6 +111,17 @@ function extractHtmlTextLines(value?: string): string[] {
   );
 }
 
+function needsHindiTranslation(value: string): boolean {
+  const text = value.trim();
+  return Boolean(
+    /[A-Za-z]{2,}/.test(text) &&
+    !/[\u0900-\u097F]/.test(text) &&
+    !/^(?:https?:\/\/|www\.)/i.test(text) &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) &&
+    !/^[\d\s.,₹$%/()–—+-]+$/.test(text)
+  );
+}
+
 function BilingualValue({
   english,
   hindi,
@@ -273,10 +284,10 @@ export default async function JobDetailsPage({
   const hindiTranslations = await translateHindiBatch(translationInputs);
   const hindiFor = (value?: string | null) => value ? hindiTranslations.get(value.trim()) || "" : "";
   const eligibilityHindiComplete = eligibilityTextLines.every((line) =>
-    !/[A-Za-z]{2,}/.test(line) || /[\u0900-\u097F]/.test(line) || Boolean(hindiFor(line))
+    !needsHindiTranslation(line) || Boolean(hindiFor(line))
   );
   const additionalHindiComplete = additionalSourceLines.every((line) =>
-    !/[A-Za-z]{2,}/.test(line) || /[\u0900-\u097F]/.test(line) || Boolean(hindiFor(line))
+    !needsHindiTranslation(line) || Boolean(hindiFor(line))
   );
   const eligibilityHindiText = eligibilityHindiComplete
     ? eligibilityTextLines.map((line) => hindiFor(line) || line).join("\n\n")
@@ -437,10 +448,10 @@ export default async function JobDetailsPage({
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="job-title-eyebrow inline-flex items-center rounded-md border border-sky-200 bg-sky-100/80 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-sky-800 sm:text-[10px]">
-                      Recruitment
+                      Recruitment / भर्ती
                     </span>
                     <span className="job-title-subeyebrow text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500 sm:text-[10px]">
-                      Official Notice
+                      Official Notice / आधिकारिक सूचना
                     </span>
                   </div>
 
