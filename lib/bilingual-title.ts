@@ -4,11 +4,23 @@ type Language = "hi" | "en";
 
 type MyMemoryResponse = {
   responseStatus?: number;
+  responseDetails?: string;
   responseData?: { translatedText?: string };
 };
 
+let dailyQuotaExceeded = false;
+
 function hasDevanagari(value: string): boolean {
   return /[\u0900-\u097F]/.test(value);
+}
+
+function isTranslatableEnglish(value: string): boolean {
+  const text = value.trim();
+  if (!text || hasDevanagari(text) || !/[A-Za-z]{2,}/.test(text)) return false;
+  if (/^(?:https?:\/\/|www\.)/i.test(text)) return false;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return false;
+  if (/^[\d\s.,₹$%/()–—+-]+$/.test(text)) return false;
+  return true;
 }
 
 function decodeEntities(value: string): string {
@@ -22,43 +34,89 @@ function decodeEntities(value: string): string {
     .replace(/&#x([\da-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)));
 }
 
-const translateSegment = unstable_cache(
-  async (text: string, source: Language, target: Language): Promise<string | null> => {
-    const trimmed = text.trim();
-    // MyMemory's free GET endpoint accepts a maximum 500-byte source segment.
-    if (!trimmed || new TextEncoder().encode(trimmed).length > 500) return null;
+function splitIntoSafeSegments(value: string, maxBytes = 420): string[] {
+  const segments: string[] = [];
+  let remaining = value.trim();
 
+  while (remaining && new TextEncoder().encode(remaining).length > maxBytes) {
+    let bytes = 0;
+    let end = 0;
+    let lastGoodBreak = 0;
+
+    for (const character of remaining) {
+      const nextBytes = new TextEncoder().encode(character).length;
+      if (bytes + nextBytes > maxBytes) break;
+      bytes += nextBytes;
+      end += character.length;
+      if (/\s|[.!?;:,।]/u.test(character)) lastGoodBreak = end;
+    }
+
+    const cut = lastGoodBreak > Math.floor(end * 0.55) ? lastGoodBreak : end;
+    if (!cut) return [];
+    const segment = remaining.slice(0, cut).trim();
+    if (segment) segments.push(segment);
+    remaining = remaining.slice(cut).trimStart();
+  }
+
+  if (remaining) segments.push(remaining);
+  return segments;
+}
+
+const requestTranslationCached = unstable_cache(
+  async (text: string, source: Language, target: Language): Promise<string> => {
     const url = new URL("https://api.mymemory.translated.net/get");
-    url.searchParams.set("q", trimmed);
+    url.searchParams.set("q", text);
     url.searchParams.set("langpair", `${source}|${target}`);
     url.searchParams.set("mt", "1");
 
-    try {
-      const response = await fetch(url.toString(), {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(4500),
-        cache: "no-store",
-      });
-      if (!response.ok) return null;
+    // Optional contact email increases MyMemory's published daily quota.
+    // The email is supplied only through a Vercel environment variable.
+    const contactEmail = process.env.MYMEMORY_CONTACT_EMAIL?.trim();
+    if (contactEmail) url.searchParams.set("de", contactEmail);
 
-      const payload = (await response.json()) as MyMemoryResponse;
-      if (payload.responseStatus !== 200) return null;
+    const response = await fetch(url.toString(), {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(4500),
+      cache: "no-store",
+    });
 
-      const translated = decodeEntities(payload.responseData?.translatedText || "").trim();
-      if (!translated || translated.toLocaleLowerCase() === trimmed.toLocaleLowerCase()) {
-        return null;
-      }
-      return translated;
-    } catch {
-      // Translation is an enhancement; never make public pages fail to render.
-      return null;
+    if (!response.ok) {
+      if (response.status === 429 || response.status === 403) dailyQuotaExceeded = true;
+      throw new Error(`MyMemory request failed: HTTP ${response.status}`);
     }
+
+    const payload = (await response.json()) as MyMemoryResponse;
+    if (payload.responseStatus !== 200) {
+      const details = payload.responseDetails || "MyMemory could not translate this segment.";
+      if (/quota|daily|limit|exceed|403|429/i.test(details)) dailyQuotaExceeded = true;
+      throw new Error(details);
+    }
+
+    const translated = decodeEntities(payload.responseData?.translatedText || "").trim();
+    if (!translated || translated.toLocaleLowerCase() === text.toLocaleLowerCase()) {
+      throw new Error("MyMemory returned an empty or unchanged translation.");
+    }
+    return translated;
   },
-  ["naukriexpress-bilingual-title-translation-v1"],
+  ["naukriexpress-mymemory-segment-v3"],
   { revalidate: 60 * 60 * 24 * 30 }
 );
 
-/** Display titles as English | Hindi without changing the title stored in the database. */
+async function translateSegment(text: string, source: Language, target: Language): Promise<string | null> {
+  const trimmed = text.trim();
+  if (!trimmed || new TextEncoder().encode(trimmed).length > 500 || dailyQuotaExceeded) return null;
+
+  try {
+    return await requestTranslationCached(trimmed, source, target);
+  } catch (error) {
+    if (error instanceof Error && /quota|daily|limit|exceed|403|429/i.test(error.message)) {
+      dailyQuotaExceeded = true;
+    }
+    return null;
+  }
+}
+
+/** Display titles as English | Hindi without changing the stored title. */
 export async function getBilingualTitle(value: string): Promise<string> {
   const original = (value || "").trim();
   if (!original) return value;
@@ -67,46 +125,88 @@ export async function getBilingualTitle(value: string): Promise<string> {
   if (separator >= 0) {
     const left = original.slice(0, separator).trim();
     const right = original.slice(separator + 1).trim();
-    if (left && right && hasDevanagari(left) && !hasDevanagari(right)) {
-      return `${right} | ${left}`;
-    }
-    // An existing English | Hindi value is already in the requested format.
-    if (left && right && !hasDevanagari(left) && hasDevanagari(right)) {
-      return `${left} | ${right}`;
-    }
+    if (left && right && hasDevanagari(left) && !hasDevanagari(right)) return `${right} | ${left}`;
+    if (left && right && !hasDevanagari(left) && hasDevanagari(right)) return `${left} | ${right}`;
   }
 
   const source: Language = hasDevanagari(original) ? "hi" : "en";
-  const target: Language = source === "hi" ? "en" : "hi";
-  const translated = await translateSegment(original, source, target);
+  const translated = await translateSegment(original, source, source === "hi" ? "en" : "hi");
   if (!translated) return original;
-
-  return source === "hi"
-    ? `${translated} | ${original}`
-    : `${original} | ${translated}`;
+  return source === "hi" ? `${translated} | ${original}` : `${original} | ${translated}`;
 }
 
-/** Translate unique titles with bounded concurrency to protect the free API quota. */
+/**
+ * Translate one paragraph/line at a time. Long lines are split into safe
+ * UTF-8 segments because the translation API limits each request to 500 bytes.
+ * Newlines are preserved for recruitment guides and eligibility paragraphs.
+ */
+export async function translateToHindi(value: string): Promise<string> {
+  const original = (value || "").trim();
+  if (!isTranslatableEnglish(original) || dailyQuotaExceeded) return "";
+
+  const output: string[] = [];
+  for (const paragraph of original.split(/\r?\n/)) {
+    if (!paragraph.trim()) {
+      output.push("");
+      continue;
+    }
+    if (!isTranslatableEnglish(paragraph)) {
+      output.push(paragraph);
+      continue;
+    }
+
+    const segments = splitIntoSafeSegments(paragraph);
+    if (!segments.length) return "";
+
+    const translatedSegments: string[] = [];
+    for (const segment of segments) {
+      const translated = await translateSegment(segment, "en", "hi");
+      if (!translated) return "";
+      translatedSegments.push(translated);
+    }
+    output.push(translatedSegments.join(" "));
+  }
+
+  return output.join("\n").trim();
+}
+
+/** Translate each distinct English field/paragraph once, with bounded concurrency. */
+export async function translateHindiBatch(values: readonly string[]): Promise<Map<string, string>> {
+  const uniqueValues = Array.from(new Set(values.map((value) => (value || "").trim())))
+    .filter((value) => isTranslatableEnglish(value));
+  const translations = new Map<string, string>();
+  let nextIndex = 0;
+
+  async function worker() {
+    while (nextIndex < uniqueValues.length && !dailyQuotaExceeded) {
+      const index = nextIndex++;
+      const source = uniqueValues[index];
+      const translated = await translateToHindi(source);
+      if (translated) translations.set(source, translated);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(3, uniqueValues.length) }, () => worker()));
+  return translations;
+}
+
+/** Add bilingual list titles without mutating stored records. */
 export async function addBilingualTitles<T extends { title: string }>(
   items: readonly T[]
 ): Promise<T[]> {
   const uniqueTitles = Array.from(new Set(items.map((item) => item.title)));
-  const translatedByTitle = new Map<string, string>();
+  const translations = new Map<string, string>();
   let nextIndex = 0;
-  const workerCount = Math.min(4, uniqueTitles.length);
 
   await Promise.all(
-    Array.from({ length: workerCount }, async () => {
+    Array.from({ length: Math.min(4, uniqueTitles.length) }, async () => {
       while (nextIndex < uniqueTitles.length) {
         const index = nextIndex++;
         const title = uniqueTitles[index];
-        translatedByTitle.set(title, await getBilingualTitle(title));
+        translations.set(title, await getBilingualTitle(title));
       }
     })
   );
 
-  return items.map((item) => ({
-    ...item,
-    title: translatedByTitle.get(item.title) || item.title,
-  }));
+  return items.map((item) => ({ ...item, title: translations.get(item.title) || item.title }));
 }
