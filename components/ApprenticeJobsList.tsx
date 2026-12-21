@@ -43,7 +43,7 @@ export default function ApprenticeJobsList({
     try {
       const nextPage = page + 1;
       const response = await fetch(
-        `/api/jobs?status=published&sort=latest&page=${nextPage}&pageSize=${PAGE_SIZE}&jobType=apprenticeship`,
+        `/api/jobs?status=published&sort=closing_soon&page=${nextPage}&pageSize=${PAGE_SIZE}&jobType=apprenticeship`,
         { cache: "default" }
       );
       if (!response.ok) throw new Error("Apprentice jobs could not be loaded");

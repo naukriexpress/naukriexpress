@@ -28,7 +28,7 @@ export const revalidate = 60;
 export default async function ApprenticePage() {
   const { results, total } = await queryJobs({
     status: "published",
-    sort: "latest",
+    sort: "closing_soon",
     page: 1,
     pageSize: 24,
     jobType: ["apprenticeship"],
