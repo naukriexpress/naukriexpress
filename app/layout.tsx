@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
-import "./theme-overrides.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteVisitTracker from "@/components/SiteVisitTracker";
@@ -55,23 +53,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#160d20",
+  themeColor: "#17382f",
   width: "device-width",
   initialScale: 1,
 };
-
-const themeInitScript = `try {
-  var savedTheme = localStorage.getItem("naukriexpress-theme");
-  var systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var initialTheme = savedTheme === "dark" || savedTheme === "light"
-    ? savedTheme
-    : systemPrefersDark ? "dark" : "light";
-  document.documentElement.dataset.theme = initialTheme;
-} catch (_) {
-  document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}`;
 
 export default function RootLayout({
   children,
@@ -88,7 +73,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light">
       <head>
         <script
           async
@@ -98,11 +83,6 @@ export default function RootLayout({
       </head>
       <body>
         <SiteVisitTracker />
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeInitScript }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import HeaderLiveStats from "./HeaderLiveStats";
-import ThemeToggle from "./ThemeToggle";
 import AnnouncementChatWidget from "./AnnouncementChatWidget";
 import QuickNavigation from "./QuickNavigation";
 import { NAUKRIEXPRESS_WORDMARK } from "./naukriexpressWordmark";
@@ -27,13 +26,6 @@ export default function Header() {
         </div>
 
         <div className="site-header-actions flex shrink-0 items-center gap-2">
-          <div className="site-header-theme-desktop hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
-          </div>
-          <div className="site-header-theme-mobile flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
-          </div>
-
           <Link
             href="/"
             aria-label="Home"
