@@ -26,7 +26,7 @@ export default function Header() {
         </div>
 
         <div className="site-header-actions flex shrink-0 items-center gap-2">
-<Link
+          <Link
             href="/"
             aria-label="Home"
             title="Home"
