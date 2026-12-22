@@ -734,3 +734,22 @@
     padding-bottom: 4px !important;
   }
 }
+
+
+/* Increase the NaukriExpress.space heading by 30% at each screen size. */
+@media (min-width: 1024px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(35.1px, 3.315vw, 46.8px) !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(29.9px, 4.16vw, 39px) !important;
+  }
+}
+@media (max-width: 639px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(23.4px, 6.5vw, 28.6px) !important;
+    letter-spacing: -0.055em !important;
+  }
+}
