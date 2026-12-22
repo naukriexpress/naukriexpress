@@ -6011,3 +6011,39 @@ html[data-theme="dark"] .site-header-main-row {
     color: #bd2926 !important;
   }
 }
+
+
+/* Ultra-light white + mint gradient background across the full site.
+   Decorative diagonal bands stay subtle so cards and text remain prominent. */
+html {
+  background-color: #fcfefd !important;
+}
+body {
+  background-color: #fcfefd !important;
+  background-image:
+    linear-gradient(135deg,
+      transparent 0%,
+      transparent 35%,
+      rgb(231 245 237 / 22%) 35.2%,
+      rgb(231 245 237 / 22%) 43%,
+      transparent 43.2%,
+      transparent 100%),
+    linear-gradient(315deg,
+      transparent 0%,
+      transparent 61%,
+      rgb(239 248 243 / 28%) 61.2%,
+      rgb(239 248 243 / 28%) 70%,
+      transparent 70.2%,
+      transparent 100%),
+    radial-gradient(ellipse 72% 34% at 4% 0%,
+      rgb(224 243 232 / 34%) 0%,
+      transparent 74%),
+    radial-gradient(ellipse 76% 40% at 96% 56%,
+      rgb(229 245 236 / 28%) 0%,
+      transparent 72%) !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+main {
+  background-color: transparent !important;
+}
