@@ -6049,25 +6049,47 @@ main {
 }
 
 
-/* A gentle, smooth pulse only for vacancies whose last date is today.
-   This scoped opt-in overrides the site's general static-motion reset. */
-@keyframes nxDeadlineTodayPulse {
+/* Stronger, bubble-like deadline motion, limited to jobs closing today. */
+@keyframes nxDeadlineTodayTextBlink {
+  0%, 100% { opacity: 1; }
+  48% { opacity: .42; }
+}
+@keyframes nxDeadlineTodayBubble {
   0%, 100% {
-    opacity: 1;
-    box-shadow: 0 1px 3px rgb(16 39 68 / 10%);
+    transform: scale(1);
+    box-shadow: 0 1px 3px rgb(16 39 68 / 12%), 0 0 0 0 rgb(220 38 38 / 0%);
   }
-  50% {
-    opacity: .52;
-    box-shadow: 0 0 0 4px rgb(220 38 38 / 12%), 0 1px 4px rgb(16 39 68 / 12%);
+  18% {
+    transform: scale(1.24);
+    box-shadow: 0 0 0 7px rgb(239 68 68 / 22%), 0 0 19px 6px rgb(220 38 38 / 46%);
+  }
+  36% {
+    transform: scale(.98);
+    box-shadow: 0 0 0 2px rgb(239 68 68 / 16%), 0 0 10px 2px rgb(220 38 38 / 28%);
+  }
+  55% {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 5px rgb(239 68 68 / 18%), 0 0 16px 4px rgb(220 38 38 / 38%);
+  }
+  72% {
+    transform: scale(1);
+    box-shadow: 0 1px 3px rgb(16 39 68 / 12%), 0 0 0 0 rgb(220 38 38 / 0%);
   }
 }
-.deadline-today-blink,
+.deadline-today-blink {
+  animation: nxDeadlineTodayTextBlink .9s ease-in-out infinite !important;
+}
+.deadline-today-bubble,
 .highest-vacancy-countdown[data-deadline-today="true"] {
-  animation: nxDeadlineTodayPulse 1.6s ease-in-out infinite !important;
+  transform-origin: center !important;
+  will-change: transform, box-shadow;
+  animation: nxDeadlineTodayBubble 1.05s cubic-bezier(.2,.8,.2,1) infinite !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .deadline-today-blink,
+  .deadline-today-bubble,
   .highest-vacancy-countdown[data-deadline-today="true"] {
     animation: none !important;
+    will-change: auto;
   }
 }
