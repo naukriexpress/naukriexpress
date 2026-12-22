@@ -5562,7 +5562,7 @@ html[data-theme="dark"] .education-exam-card--reference .education-official-link
 .admit-card-page-list a:hover { background: var(--nx-soft) !important; }
 .admit-card-page-list a > span {
   border-color: #7ea994 !important;
-  color: #356f66 !important;
+  color: #ffffff !important;
 }
 html[data-theme="dark"] .admit-card-page-list {
   background: var(--nx-surface) !important;
@@ -5570,7 +5570,7 @@ html[data-theme="dark"] .admit-card-page-list {
 }
 html[data-theme="dark"] .admit-card-page-list a > span {
   border-color: #5a8e78 !important;
-  color: #b8ddcf !important;
+  color: #ffffff !important;
 }
 .contact-page-shell { color: var(--nx-ink) !important; }
 .contact-kicker {
