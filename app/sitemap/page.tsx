@@ -190,7 +190,7 @@ export default async function HumanSitemapPage() {
       </div>
 
       <footer className="human-sitemap-footer mt-7 rounded-xl border p-4 text-sm">
-        <p>Search-engine XML sitemap: <Link href="/sitemap_index.xml" className="font-bold underline">Open Sitemap Index</Link></p>
+        <p>Search-engine XML sitemap: <Link href="/sitemap.xml" className="font-bold underline">Open Sitemap Index</Link></p>
         <p className="mt-1">Individual detail pages are listed here and in the XML sitemap files. Sitemap submission helps discovery but does not guarantee indexing.</p>
       </footer>
     </main>
