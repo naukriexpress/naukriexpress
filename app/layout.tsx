@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./theme-overrides.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteVisitTracker from "@/components/SiteVisitTracker";
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17382f",
+  themeColor: "#160d20",
   width: "device-width",
   initialScale: 1,
 };

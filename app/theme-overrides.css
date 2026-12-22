@@ -1,0 +1,398 @@
+/* NaukriExpress colour refresh — dark palette only.
+   This file intentionally changes colours only: no sizing, spacing, grid, or layout rules. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --nx-bg: #160d20;
+  --nx-surface: #21132d;
+  --nx-card: #2b1938;
+  --nx-card-hover: #352044;
+  --nx-border: #8053a1;
+  --nx-border-soft: rgb(201 155 231 / 22%);
+  --nx-text: #ffffff;
+  --nx-muted: #d0bbdf;
+  --nx-lavender: #c99be8;
+  --nx-gold: #f5bf35;
+  --nx-gold-hover: #ffd15c;
+  --nx-gold-ink: #24172a;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgb(91 47 117 / 22%), transparent 38%),
+    linear-gradient(135deg, #160d20 0%, #1b1026 55%, #140b1d 100%) !important;
+  color: var(--nx-text) !important;
+}
+
+html[data-theme="dark"] *,
+html[data-theme="dark"] *::before,
+html[data-theme="dark"] *::after {
+  border-color: var(--nx-border-soft);
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-paper,
+html[data-theme="dark"] [class~="bg-white/95"],
+html[data-theme="dark"] .bg-gray-50,
+html[data-theme="dark"] .bg-gray-100,
+html[data-theme="dark"] .bg-gray-200 {
+  background-color: var(--nx-card) !important;
+}
+
+html[data-theme="dark"] .bg-brand-50,
+html[data-theme="dark"] .bg-brand-100,
+html[data-theme="dark"] [class*="bg-sky-"],
+html[data-theme="dark"] [class*="bg-blue-"],
+html[data-theme="dark"] [class*="bg-indigo-"] {
+  background-color: #352044 !important;
+}
+
+html[data-theme="dark"] .text-ink-900,
+html[data-theme="dark"] .text-ink-800,
+html[data-theme="dark"] .text-ink-700,
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800,
+html[data-theme="dark"] .text-gray-700,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500,
+html[data-theme="dark"] .text-gray-400 {
+  color: var(--nx-text) !important;
+}
+
+html[data-theme="dark"] .text-brand-900,
+html[data-theme="dark"] .text-brand-800,
+html[data-theme="dark"] .text-brand-700,
+html[data-theme="dark"] .text-brand-600,
+html[data-theme="dark"] [class*="text-sky-"],
+html[data-theme="dark"] [class*="text-blue-"],
+html[data-theme="dark"] [class*="text-indigo-"] {
+  color: var(--nx-lavender) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #21132d !important;
+  border-color: var(--nx-border) !important;
+  color: var(--nx-text) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #b89acb !important;
+}
+
+html[data-theme="dark"] :focus-visible {
+  outline-color: var(--nx-gold) !important;
+}
+
+/* Header — keep its existing rows, navigation, and responsive layout. */
+html[data-theme="dark"] .site-header-shell,
+html[data-theme="dark"] .site-header-shell .site-header-main-row,
+html[data-theme="dark"] .site-header-shell .site-header-live-mobile {
+  background: linear-gradient(100deg, #1e102b 0%, #2a1738 55%, #21132d 100%) !important;
+  border-color: var(--nx-border-soft) !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-live-pill {
+  background: rgb(35 76 55 / 42%) !important;
+  border-color: #4ecb86 !important;
+  color: #b8f5d1 !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-closing-pill {
+  background: #4a1c2a !important;
+  border-color: #ee6d82 !important;
+  color: #ffd4dc !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-sitemap-link,
+html[data-theme="dark"] .site-header-shell nav a {
+  color: #eadcf4 !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-theme-desktop .theme-toggle-button,
+html[data-theme="dark"] .site-header-shell .site-header-theme-mobile .theme-toggle-button {
+  background: #352044 !important;
+  border-color: var(--nx-border) !important;
+  color: #fff !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-home-action,
+html[data-theme="dark"] .site-header-shell .nx-updates-header-trigger {
+  background: var(--nx-gold) !important;
+  border-color: var(--nx-gold) !important;
+  color: var(--nx-gold-ink) !important;
+}
+
+html[data-theme="dark"] .site-header-shell .site-header-home-action:hover,
+html[data-theme="dark"] .site-header-shell .nx-updates-header-trigger:hover {
+  background: var(--nx-gold-hover) !important;
+  border-color: var(--nx-gold-hover) !important;
+}
+
+/* Homepage vacancy panels and rows — retain the current card geometry. */
+html[data-theme="dark"] .highest-vacancy-panel {
+  background: linear-gradient(145deg, #21132d 0%, #281735 100%) !important;
+  border-color: var(--nx-border) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-heading,
+html[data-theme="dark"] .highest-vacancy-job-title {
+  color: var(--nx-text) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-description {
+  color: var(--nx-muted) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-icon,
+html[data-theme="dark"] .highest-vacancy-job-icon,
+html[data-theme="dark"] .highest-vacancy-job-icon--warm,
+html[data-theme="dark"] .highest-vacancy-job-icon--cool {
+  background: #3b2748 !important;
+  border-color: #9569b0 !important;
+  color: #f1ddff !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-card,
+html[data-theme="dark"] .highest-vacancy-card[data-tone],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="blue"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="orange"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="teal"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="violet"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="rose"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="indigo"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="amber"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="cyan"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="emerald"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="pink"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="royal"],
+html[data-theme="dark"] .highest-vacancy-card[data-tone="copper"] {
+  background: linear-gradient(115deg, #2b1938 0%, #301c3e 100%) !important;
+  border-color: var(--nx-border) !important;
+  border-left-color: #a970cb !important;
+  color: var(--nx-text) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-card:hover {
+  background: linear-gradient(115deg, #352044 0%, #3a2448 100%) !important;
+  border-color: #b184ce !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-count {
+  background: #3a2448 !important;
+  border-color: var(--nx-border) !important;
+  color: var(--nx-gold) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-post-badge,
+html[data-theme="dark"] .highest-vacancy-post-badge[data-tone],
+html[data-theme="dark"] .highest-vacancy-post-badge--warm,
+html[data-theme="dark"] .highest-vacancy-post-badge--cool {
+  background: var(--nx-gold) !important;
+  border-color: var(--nx-gold) !important;
+  color: var(--nx-gold-ink) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-arrow {
+  background: var(--nx-gold) !important;
+  border-color: var(--nx-gold) !important;
+  color: var(--nx-gold-ink) !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-countdown {
+  background: #281735 !important;
+  border-color: #b77bd8 !important;
+  color: #fff !important;
+}
+
+html[data-theme="dark"] .highest-vacancy-countdown[data-urgent="true"] {
+  border-color: #ef7183 !important;
+  color: #ffd4dc !important;
+}
+
+/* Sidebar updates — same six panels, same order, same spacing. */
+html[data-theme="dark"] .homepage-quick-panel {
+  background: #281735 !important;
+  border-color: var(--nx-border) !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 18%) !important;
+}
+
+html[data-theme="dark"] .homepage-quick-panel-header {
+  background: #352044 !important;
+  border-color: var(--nx-border-soft) !important;
+}
+
+html[data-theme="dark"] .homepage-quick-panel-title {
+  color: #fff !important;
+}
+
+html[data-theme="dark"] .homepage-quick-link,
+html[data-theme="dark"] .homepage-quick-row,
+html[data-theme="dark"] .homepage-quick-empty {
+  color: #eadcf4 !important;
+}
+
+html[data-theme="dark"] .homepage-quick-row:hover {
+  background: #3a2448 !important;
+}
+
+html[data-theme="dark"] .homepage-quick-panel .bg-white {
+  background: #21132d !important;
+}
+
+html[data-theme="dark"] .homepage-quick-panel input {
+  background: #21132d !important;
+  border-color: var(--nx-border) !important;
+}
+
+/* Other cards, update lists, and content panels across the existing pages. */
+html[data-theme="dark"] .job-listing-card,
+html[data-theme="dark"] .update-listing-card,
+html[data-theme="dark"] .job-detail-panel,
+html[data-theme="dark"] .job-title-panel,
+html[data-theme="dark"] .related-jobs-panel,
+html[data-theme="dark"] .contact-info-card,
+html[data-theme="dark"] .contact-form-card,
+html[data-theme="dark"] .eligibility-specification-card,
+html[data-theme="dark"] .eligibility-richtext-panel,
+html[data-theme="dark"] .vacancy-row-card,
+html[data-theme="dark"] .vacancy-table-head,
+html[data-theme="dark"] .vacancy-empty-panel,
+html[data-theme="dark"] .vacancy-pending-panel,
+html[data-theme="dark"] .scholarship-benefit-box {
+  background: #2b1938 !important;
+  background-image: none !important;
+  border-color: var(--nx-border) !important;
+  color: var(--nx-text) !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 18%) !important;
+}
+
+html[data-theme="dark"] .job-card-title,
+html[data-theme="dark"] .job-card-detail-value,
+html[data-theme="dark"] .update-card-title,
+html[data-theme="dark"] .job-main-heading,
+html[data-theme="dark"] .job-detail-panel h2,
+html[data-theme="dark"] .related-jobs-panel h2,
+html[data-theme="dark"] .related-job-title {
+  color: #fff !important;
+}
+
+html[data-theme="dark"] .job-card-organization,
+html[data-theme="dark"] .update-card-organization,
+html[data-theme="dark"] .update-card-description,
+html[data-theme="dark"] .related-job-organization,
+html[data-theme="dark"] .job-department,
+html[data-theme="dark"] .job-title-subeyebrow {
+  color: var(--nx-muted) !important;
+}
+
+html[data-theme="dark"] .job-card-logo,
+html[data-theme="dark"] .update-card-icon,
+html[data-theme="dark"] .update-card-kicker,
+html[data-theme="dark"] .job-title-eyebrow,
+html[data-theme="dark"] .job-meta-card--sky,
+html[data-theme="dark"] .job-eligibility-card--sky,
+html[data-theme="dark"] .job-date-card--sky,
+html[data-theme="dark"] .job-meta-card--violet,
+html[data-theme="dark"] .job-eligibility-card--violet,
+html[data-theme="dark"] .job-date-card--violet,
+html[data-theme="dark"] .update-detail,
+html[data-theme="dark"] .update-detail--violet,
+html[data-theme="dark"] .related-job-link {
+  background: #3a2448 !important;
+  border-color: #9569b0 !important;
+  color: #eadcf4 !important;
+}
+
+html[data-theme="dark"] .job-card-detail--sky,
+html[data-theme="dark"] .job-card-detail--violet,
+html[data-theme="dark"] .job-card-detail--emerald,
+html[data-theme="dark"] .job-card-detail--amber,
+html[data-theme="dark"] .job-card-detail--rose,
+html[data-theme="dark"] .job-meta-card--emerald,
+html[data-theme="dark"] .job-meta-card--amber,
+html[data-theme="dark"] .job-date-card--emerald,
+html[data-theme="dark"] .job-date-card--amber,
+html[data-theme="dark"] .job-date-card--rose,
+html[data-theme="dark"] .job-eligibility-card--teal {
+  background: #352044 !important;
+  border-color: var(--nx-border) !important;
+}
+
+html[data-theme="dark"] .job-card-category--sky,
+html[data-theme="dark"] .job-card-category--emerald,
+html[data-theme="dark"] .job-card-category--violet,
+html[data-theme="dark"] .job-card-category--amber,
+html[data-theme="dark"] .job-card-category--rose,
+html[data-theme="dark"] .vacancy-row-count,
+html[data-theme="dark"] .vacancy-row-serial {
+  background: #3a2448 !important;
+  border-color: #9569b0 !important;
+  color: #f0defa !important;
+}
+
+html[data-theme="dark"] .eligibility-specification-label,
+html[data-theme="dark"] .job-organization,
+html[data-theme="dark"] .job-card-title:hover,
+html[data-theme="dark"] .update-detail-label,
+html[data-theme="dark"] .job-card-detail--sky .job-card-detail-label,
+html[data-theme="dark"] .job-card-detail--violet .job-card-detail-label {
+  color: #d8b6ed !important;
+}
+
+html[data-theme="dark"] .eligibility-specification-value,
+html[data-theme="dark"] .eligibility-richtext-content,
+html[data-theme="dark"] .eligibility-richtext-content p,
+html[data-theme="dark"] .eligibility-richtext-content li,
+html[data-theme="dark"] .job-meta-card > p:last-child,
+html[data-theme="dark"] .job-date-card > p:last-child {
+  background-color: #352044 !important;
+  border-color: var(--nx-border-soft) !important;
+  color: #fff !important;
+}
+
+/* Gold primary actions; retain red/pink urgency and green success states. */
+html[data-theme="dark"] .job-card-action--view,
+html[data-theme="dark"] .job-card-action--apply,
+html[data-theme="dark"] .job-card-action--notice,
+html[data-theme="dark"] .update-action--primary,
+html[data-theme="dark"] .update-action--apply,
+html[data-theme="dark"] .vacancy-apply-button,
+html[data-theme="dark"] button[class~="bg-brand-600"],
+html[data-theme="dark"] a[class~="bg-brand-600"],
+html[data-theme="dark"] button[class~="bg-brand-700"],
+html[data-theme="dark"] a[class~="bg-brand-700"] {
+  background: var(--nx-gold) !important;
+  border-color: var(--nx-gold) !important;
+  color: var(--nx-gold-ink) !important;
+}
+
+html[data-theme="dark"] .job-card-action--view:hover,
+html[data-theme="dark"] .update-action--primary:hover,
+html[data-theme="dark"] button[class~="bg-brand-600"]:hover,
+html[data-theme="dark"] a[class~="bg-brand-600"]:hover,
+html[data-theme="dark"] button[class~="bg-brand-700"]:hover,
+html[data-theme="dark"] a[class~="bg-brand-700"]:hover {
+  background: var(--nx-gold-hover) !important;
+  border-color: var(--nx-gold-hover) !important;
+  color: var(--nx-gold-ink) !important;
+}
+
+/* Job deadline alerts remain red for meaning; neutral secondary actions go plum. */
+html[data-theme="dark"] .job-deadline-alert,
+html[data-theme="dark"] .last-date-soon-badge {
+  background: #7f263b !important;
+  border-color: #e9788f !important;
+  color: #ffe1e7 !important;
+}
+
+html[data-theme="dark"] .job-card-action--secondary,
+html[data-theme="dark"] .update-action--secondary,
+html[data-theme="dark"] .vacancy-link-missing {
+  background: #3a2448 !important;
+  border-color: #9569b0 !important;
+  color: #f2e6fa !important;
+}
