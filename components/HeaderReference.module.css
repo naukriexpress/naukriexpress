@@ -560,3 +560,66 @@
     border-top-width: 2px !important;
   }
 }
+
+
+/* Move LIVE / Closing / Sitemap beside the right-side action buttons,
+   and increase their desktop size for better readability. */
+@media (min-width: 1024px) {
+  .referenceShell :global(.site-header-main-row) {
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+    column-gap: clamp(12px, 1.35vw, 20px) !important;
+  }
+  .referenceShell :global(.site-header-live-desktop) {
+    justify-self: end !important;
+    align-self: center !important;
+    justify-content: flex-end !important;
+    width: max-content !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 9px !important;
+    width: max-content !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner .site-header-live-pill) {
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-width: 1px !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+    line-height: 1.15 !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner .site-header-live-dot) {
+    width: 6px !important;
+    height: 6px !important;
+    flex: 0 0 6px !important;
+    box-shadow: 0 0 0 2px rgb(25 163 101 / 13%) !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner .site-header-live-divider) {
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner .site-header-closing-pill) {
+    padding: 6px 10px !important;
+    border-width: 1px !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+    line-height: 1.15 !important;
+  }
+  .referenceShell :global(.site-header-live-desktop-inner .site-header-sitemap-link) {
+    padding: 5px 2px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+  }
+  .referenceShell :global(.site-header-actions) {
+    justify-self: end !important;
+    gap: 9px !important;
+    align-items: center !important;
+  }
+}
