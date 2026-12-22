@@ -367,3 +367,108 @@
     max-height: 68px !important;
   }
 }
+
+
+/* Light white-and-mint header finish: remove the solid green band while
+   retaining the existing header structure, live stats and navigation. */
+.referenceShell {
+  background: linear-gradient(110deg, #f8fbf9 0%, #f0f7f3 55%, #f7faf8 100%) !important;
+  border-color: #dce8e1 !important;
+}
+.referenceShell :global(.site-header-main-row) {
+  background: linear-gradient(110deg, #fbfcfb 0%, #eef6f1 56%, #f7faf8 100%) !important;
+  color: #193b31 !important;
+  border-bottom: 1px solid #dce8e1 !important;
+  box-shadow: 0 2px 8px rgb(27 66 51 / 4%) !important;
+}
+.referenceShell :global(.site-header-brand-wordmark) {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  max-width: 100% !important;
+  padding: 0 4px 11px 0 !important;
+  white-space: nowrap !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(27px, 2.8vw, 38px) !important;
+  font-style: italic !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.065em !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+.referenceShell :global(.site-header-brand-wordmark::after) {
+  content: "" !important;
+  position: absolute !important;
+  left: 2px !important;
+  right: 8% !important;
+  bottom: 3px !important;
+  height: 7px !important;
+  border-top: 4px solid #efa900 !important;
+  border-radius: 50% !important;
+  transform: rotate(-1.2deg) !important;
+  pointer-events: none !important;
+}
+.referenceShell :global(.site-header-brand-naukri) {
+  color: #182c27 !important;
+}
+.referenceShell :global(.site-header-brand-express) {
+  color: #e5a000 !important;
+}
+.referenceShell :global(.site-header-brand-space) {
+  color: #46544f !important;
+  letter-spacing: -0.075em !important;
+}
+.referenceShell :global(.site-header-live-pill) {
+  border: 1px solid #9bcdb0 !important;
+  background: linear-gradient(180deg, #f3fbf6, #e7f4eb) !important;
+  color: #17623f !important;
+  box-shadow: none !important;
+}
+.referenceShell :global(.site-header-live-dot) {
+  background: #19a365 !important;
+  box-shadow: 0 0 0 2px rgb(25 163 101 / 14%) !important;
+}
+.referenceShell :global(.site-header-live-divider) {
+  color: #82958b !important;
+}
+.referenceShell :global(.site-header-closing-pill) {
+  border-color: #f0c5a6 !important;
+  background: #fff2e8 !important;
+  color: #bd4b2f !important;
+}
+.referenceShell :global(.site-header-sitemap-link) {
+  color: #486359 !important;
+}
+.referenceShell :global(.site-header-sitemap-link:hover) {
+  color: #173f32 !important;
+}
+.referenceShell :global(.site-header-live-mobile) {
+  background: linear-gradient(110deg, #f3f8f5 0%, #eaf4ee 100%) !important;
+  border-top: 1px solid #e2ece6 !important;
+  border-bottom: 1px solid #dbe8e0 !important;
+}
+.referenceShell :global(.site-header-home-action),
+.referenceShell :global(.nx-updates-header-trigger.has-label) {
+  box-shadow: 0 1px 3px rgb(30 63 49 / 7%) !important;
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(22px, 2.35vw, 28px) !important;
+  }
+}
+@media (max-width: 1023px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(20px, 4.2vw, 29px) !important;
+    padding-bottom: 9px !important;
+  }
+  .referenceShell :global(.site-header-brand-wordmark::after) {
+    bottom: 2px !important;
+    border-top-width: 3px !important;
+  }
+}
+@media (max-width: 639px) {
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(18px, 5.4vw, 25px) !important;
+  }
+}
