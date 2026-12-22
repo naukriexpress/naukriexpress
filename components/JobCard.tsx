@@ -125,7 +125,7 @@ export default function JobCard({ job, rank }: { job: JobPosting; rank?: number 
   return (
     <article className="job-listing-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-lg">
       {deadlineAlert && (
-        <div role="alert" className="job-deadline-alert flex items-center gap-2 bg-gradient-to-r from-red-600 via-red-600 to-rose-500 px-4 py-2.5 text-white">
+        <div role="alert" className={`job-deadline-alert flex items-center gap-2 bg-gradient-to-r from-red-600 via-red-600 to-rose-500 px-4 py-2.5 text-white ${daysToDeadline === 0 ? "deadline-today-blink" : ""}`}>
           <span aria-hidden="true">🚨</span>
           <span className="text-xs font-extrabold tracking-wide sm:text-sm">{deadlineAlert}</span>
         </div>
@@ -208,7 +208,9 @@ export default function JobCard({ job, rank }: { job: JobPosting; rank?: number 
           />
           <DetailCard
             label="Last Date"
-            value={lastDateLabel}
+            value={daysToDeadline === 0
+              ? <span className="deadline-today-blink inline-block">{lastDateLabel}</span>
+              : lastDateLabel}
             icon="📅"
             tone="rose"
             extra={!noticeDetailsPending && job.lastDateExtended ? (

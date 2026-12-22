@@ -54,8 +54,9 @@ export default function CompactJobRow({ job }: { job: JobPosting }) {
     >
       <span className="inline-flex shrink-0 items-center">
         <span
-          className="highest-vacancy-countdown !grid !h-10 !w-10 !shrink-0 !place-items-center !rounded-full !p-0 !text-sm !font-black sm:!h-12 sm:!w-12 sm:!text-base"
+          className={`highest-vacancy-countdown !grid !h-10 !w-10 !shrink-0 !place-items-center !rounded-full !p-0 !text-sm !font-black sm:!h-12 sm:!w-12 sm:!text-base ${daysLeft === 0 ? "deadline-today-blink" : ""}`}
           data-tone="blue"
+          data-deadline-today={daysLeft === 0 ? "true" : "false"}
           data-urgent={urgent ? "true" : "false"}
           data-closed={closed ? "true" : "false"}
           aria-label={countdownLabel}
@@ -76,7 +77,7 @@ export default function CompactJobRow({ job }: { job: JobPosting }) {
         >
           {vacancyLabel}
         </span>
-        <span className={`inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-bold leading-none ${lastDateClass}`}>
+        <span className={`inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-bold leading-none ${lastDateClass} ${daysLeft === 0 ? "deadline-today-blink" : ""}`}>
           {formatLastDate(job.dates.lastDate).split("/").join("-")}
         </span>
       </span>

@@ -209,9 +209,17 @@ export function queryJobs(filters: JobFilters): {
     });
   }
 
-  // Sorting
+  // Always surface jobs whose last date is today before all other active jobs.
+  // Keep the chosen sort order within the "closing today" and remaining groups.
+  const indiaToday = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
   const sort = filters.sort ?? "latest";
   jobs.sort((a, b) => {
+    const aClosingToday = a.dates.lastDate?.slice(0, 10) === indiaToday ? 0 : 1;
+    const bClosingToday = b.dates.lastDate?.slice(0, 10) === indiaToday ? 0 : 1;
+    if (aClosingToday !== bClosingToday) return aClosingToday - bClosingToday;
+
     if (sort === "closing_soon") {
       const aDate = a.dates.lastDate ? new Date(a.dates.lastDate).getTime() : Number.POSITIVE_INFINITY;
       const bDate = b.dates.lastDate ? new Date(b.dates.lastDate).getTime() : Number.POSITIVE_INFINITY;
