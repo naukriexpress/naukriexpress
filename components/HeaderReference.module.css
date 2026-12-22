@@ -753,3 +753,53 @@
     letter-spacing: -0.055em !important;
   }
 }
+
+
+/* Mobile rollback: restore the previous two-step settings while leaving
+   desktop/tablet styling untouched. */
+@media (max-width: 639px) {
+  .referenceShell :global(.site-header-main-row) {
+    min-height: 54px !important;
+    height: auto !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    align-items: center !important;
+  }
+  .referenceShell :global(.site-header-brand) {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: center !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+  .referenceShell :global(.site-header-brand-wordmark) {
+    font-size: clamp(18px, 5vw, 23px) !important;
+    margin: 0 !important;
+    padding: 0 3px 6px 0 !important;
+    line-height: 1 !important;
+    letter-spacing: -0.055em !important;
+  }
+  .referenceShell :global(.site-header-brand-wordmark::after) {
+    bottom: 1px !important;
+    height: 5px !important;
+    border-top-width: 2px !important;
+  }
+  .referenceShell :global(.site-header-home-action),
+  .referenceShell :global(.nx-updates-header-trigger.has-label) {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    flex: 0 0 40px !important;
+    padding: 0 !important;
+  }
+  .referenceShell :global(.site-header-live-mobile) {
+    min-height: 23px !important;
+    height: auto !important;
+    padding: 2px 6px !important;
+  }
+  .referenceShell :global(.site-quicknav-shell) {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+}
