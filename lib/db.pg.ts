@@ -313,7 +313,7 @@ export async function queryJobs(
     ),
     pool.query(
       `select *, ${RESOLVED_STATUS_SQL} as effective_status from jobs ${whereClause}
-       order by ${indiaTodayPriority}, ${orderBy}, created_at desc limit ${dataValues.length - 1} offset ${dataValues.length}`,
+       order by ${indiaTodayPriority}, ${orderBy}, created_at desc limit $${dataValues.length - 1} offset $${dataValues.length}`,
       dataValues
     ),
   ]);
