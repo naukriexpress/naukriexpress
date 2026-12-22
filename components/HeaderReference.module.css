@@ -623,3 +623,40 @@
     align-items: center !important;
   }
 }
+
+
+/* Reduce only the vertical whitespace above and below the brand on phones. */
+@media (max-width: 639px) {
+  .referenceShell :global(.site-header-main-row) {
+    min-height: 54px !important;
+    height: auto !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    align-items: center !important;
+  }
+  .referenceShell :global(.site-header-brand) {
+    align-self: center !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+  .referenceShell :global(.site-header-brand-wordmark) {
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 6px !important;
+    line-height: 1 !important;
+  }
+  .referenceShell :global(.site-header-brand-wordmark::after) {
+    bottom: 1px !important;
+  }
+}
+
+/* Slightly tighten tablet header spacing without changing the logo scale. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .referenceShell :global(.site-header-main-row) {
+    min-height: 60px !important;
+    height: auto !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    align-items: center !important;
+  }
+}
