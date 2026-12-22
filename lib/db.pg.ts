@@ -298,6 +298,7 @@ export async function queryJobs(
       ? "views DESC"
       : "created_at DESC";
 
+  const indiaTodayPriority = "CASE WHEN last_date = (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 0 ELSE 1 END ASC";
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 12;
   const offset = (page - 1) * pageSize;
@@ -312,7 +313,7 @@ export async function queryJobs(
     ),
     pool.query(
       `select *, ${RESOLVED_STATUS_SQL} as effective_status from jobs ${whereClause}
-       order by ${orderBy} limit $${dataValues.length - 1} offset $${dataValues.length}`,
+       order by ${indiaTodayPriority}, ${orderBy}, created_at desc limit ${dataValues.length - 1} offset ${dataValues.length}`,
       dataValues
     ),
   ]);
