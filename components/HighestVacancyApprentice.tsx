@@ -69,7 +69,7 @@ function CountdownCircle({
 
   return (
     <span
-      className={`highest-vacancy-countdown !grid ${compact ? "!h-8 !w-8 !text-sm" : "!h-11 !w-11 !text-base sm:!h-12 sm:!w-12"} !shrink-0 !place-items-center !rounded-full !p-0 !font-black ${daysLeft === 0 ? "deadline-today-blink" : ""}`}
+      className={`highest-vacancy-countdown !grid ${compact ? "!h-8 !w-8 !text-sm" : "!h-11 !w-11 !text-base sm:!h-12 sm:!w-12"} !shrink-0 !place-items-center !rounded-full !p-0 !font-black ${daysLeft === 0 ? "deadline-today-bubble" : ""}`}
       data-tone={tone}
       data-deadline-today={daysLeft === 0 ? "true" : "false"}
       data-urgent={daysLeft <= 3 ? "true" : "false"}
