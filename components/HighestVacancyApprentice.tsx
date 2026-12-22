@@ -69,8 +69,9 @@ function CountdownCircle({
 
   return (
     <span
-      className={`highest-vacancy-countdown !grid ${compact ? "!h-8 !w-8 !text-sm" : "!h-11 !w-11 !text-base sm:!h-12 sm:!w-12"} !shrink-0 !place-items-center !rounded-full !p-0 !font-black`}
+      className={`highest-vacancy-countdown !grid ${compact ? "!h-8 !w-8 !text-sm" : "!h-11 !w-11 !text-base sm:!h-12 sm:!w-12"} !shrink-0 !place-items-center !rounded-full !p-0 !font-black ${daysLeft === 0 ? "deadline-today-blink" : ""}`}
       data-tone={tone}
+      data-deadline-today={daysLeft === 0 ? "true" : "false"}
       data-urgent={daysLeft <= 3 ? "true" : "false"}
       aria-label={countdown.accessible}
       title={`Last date: ${lastDate}`}
@@ -120,8 +121,13 @@ export default function HighestVacancyApprentice({
         // Keep the item visible through its published last date; hide it from the next day.
         return vacancies > 0 && daysLeft !== null && daysLeft >= 0;
       })
-      // Preserve the API/admin sequence. Do not reorder by vacancy count here.
-;
+      // Put applications closing today first; otherwise preserve the existing
+      // API/admin order (stable sort).
+      .sort((a, b) => {
+        const aToday = getDaysUntilDate(a.dates.lastDate, today) === 0 ? 0 : 1;
+        const bToday = getDaysUntilDate(b.dates.lastDate, today) === 0 ? 0 : 1;
+        return aToday - bToday;
+      });
   }, [jobs, today]);
 
   if (loadFailed || (jobs && topJobs.length === 0)) return null;
