@@ -6047,3 +6047,27 @@ body {
 main {
   background-color: transparent !important;
 }
+
+
+/* A gentle, smooth pulse only for vacancies whose last date is today.
+   This scoped opt-in overrides the site's general static-motion reset. */
+@keyframes nxDeadlineTodayPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 1px 3px rgb(16 39 68 / 10%);
+  }
+  50% {
+    opacity: .52;
+    box-shadow: 0 0 0 4px rgb(220 38 38 / 12%), 0 1px 4px rgb(16 39 68 / 12%);
+  }
+}
+.deadline-today-blink,
+.highest-vacancy-countdown[data-deadline-today="true"] {
+  animation: nxDeadlineTodayPulse 1.6s ease-in-out infinite !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deadline-today-blink,
+  .highest-vacancy-countdown[data-deadline-today="true"] {
+    animation: none !important;
+  }
+}
