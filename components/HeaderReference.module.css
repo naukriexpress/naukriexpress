@@ -803,3 +803,15 @@
     padding-bottom: 7px !important;
   }
 }
+
+
+/* Enlarge only the words Naukri + Express by 40%; keep ".space" unchanged. */
+.referenceShell :global(.site-header-brand-naukri),
+.referenceShell :global(.site-header-brand-express) {
+  font-size: 1.4em !important;
+  line-height: 1 !important;
+}
+.referenceShell :global(.site-header-brand-space) {
+  font-size: 1em !important;
+  line-height: 1 !important;
+}
