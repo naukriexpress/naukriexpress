@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";\nimport { JOB_LISTING_CATEGORIES } from "@/lib/types";
+import { usePathname } from "next/navigation";
+import { JOB_LISTING_CATEGORIES } from "@/lib/types";
 
 type IconName = "apprentice" | "education" | "results" | "answer" | "syllabus" | "scholarship" | "contact";
 
