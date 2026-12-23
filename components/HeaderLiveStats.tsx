@@ -44,12 +44,12 @@ export default function HeaderLiveStats() {
   // The descriptive duplicate ticker is intentionally removed.
   return (
     <div className="site-header-live-desktop-inner" aria-label="Live recruitment status">
-      <span className="site-header-live-pill">
+      <span className={`site-header-live-pill${live > 0 ? " is-bubble-active" : ""}`}>
         <span className="site-header-live-dot" aria-hidden="true" />
         LIVE&nbsp; {live}
       </span>
       <span className="site-header-live-divider" aria-hidden="true">•</span>
-      <span className="site-header-closing-pill">Closing&nbsp; {closing}</span>
+      <span className={`site-header-closing-pill${closing > 0 ? " is-bubble-active" : ""}`}>Closing&nbsp; {closing}</span>
       <span className="site-header-live-divider" aria-hidden="true">•</span>
       <Link
         href="/sitemap/"
