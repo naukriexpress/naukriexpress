@@ -51,30 +51,38 @@ export default function HomePage() {
       {/* Highlight the currently open recruitments with the most confirmed vacancies. */}
       <HighestVacancySections />
 
-      {/* Important Links */}
-      <section className="container-page mt-6 mb-8">
-        <div className="rounded-xl2 bg-brand-50 p-4 sm:p-6">
-          <h2 className="mb-4 font-display text-xl font-bold text-ink-900">Important Links</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Primary section links: descriptive HTML anchors help visitors and search engines navigate the site. */}
+      <section className="container-page mt-6 mb-8" aria-labelledby="explore-naukriexpress-heading">
+        <div className="rounded-xl2 border border-brand-100 bg-brand-50 p-4 sm:p-6">
+          <h2 id="explore-naukriexpress-heading" className="mb-1 font-display text-xl font-bold text-ink-900">
+            Explore NaukriExpress
+          </h2>
+          <p className="mb-4 text-sm text-ink-700">
+            Quick access to recruitment, apprenticeship, entrance exam and student update sections.
+          </p>
+          <nav aria-label="NaukriExpress main sections" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {[
-              { label: "Admit Card", href: "/admit-card" },
+              { label: "Highest Vacancy Jobs", href: "/#highest-vacancy-heading" },
+              { label: "Highest Vacancy Apprentice", href: "/#highest-vacancy-apprentice-heading" },
+              { label: "Latest Jobs", href: "/jobs" },
+              { label: "Apprenticeship", href: "/apprentice" },
+              { label: "Admit Cards", href: "/admit-card" },
+              { label: "Education", href: "/education" },
               { label: "Results", href: "/results" },
               { label: "Answer Key", href: "/answer-key" },
               { label: "Syllabus", href: "/syllabus" },
-              { label: "Government Jobs", href: "/jobs?jobType=government" },
-              { label: "Maharashtra Jobs", href: "/jobs?state=Maharashtra" },
-              { label: "Jobs Closing Today", href: "/jobs?lastDate=today" },
+              { label: "Scholarship", href: "/scholarship" },
               { label: "Contact Us", href: "/contact" },
             ].map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="rounded-lg bg-white px-3 py-3 text-center text-sm font-medium text-ink-800 shadow-card transition-shadow hover:shadow-cardHover"
+                className="rounded-lg border border-brand-100 bg-white px-3 py-3 text-center text-sm font-semibold text-ink-800 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50"
               >
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </section>
     </>

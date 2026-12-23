@@ -6,6 +6,23 @@ export const metadata: Metadata = {
   title: "Education Entrance Exams & Admission Updates",
   description:
     "Explore Maharashtra and All India entrance exams, admission schedules, official notifications and application links on NaukriExpress.",
+  alternates: {
+    canonical: "https://www.naukriexpress.space/education",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NaukriExpress",
+    title: "Education Entrance Exams & Admission Updates | NaukriExpress",
+    description:
+      "Explore Maharashtra and All India entrance exams, admission schedules, official notifications and application links on NaukriExpress.",
+    url: "https://www.naukriexpress.space/education",
+  },
+  twitter: {
+    card: "summary",
+    title: "Education Entrance Exams & Admission Updates | NaukriExpress",
+    description:
+      "Explore Maharashtra and All India entrance exams, admission schedules, official notifications and application links on NaukriExpress.",
+  },
 };
 
 const VALID_CATEGORIES = [
