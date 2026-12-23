@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { getPool } from "./pgClient";
 import { slugify } from "./db.local";
-import type { HomepageJobSummary, JobFilters, JobPosting, VacancyRow } from "./types";
+import type { HomepageJobSummary, JobFilters, JobListingCategory, JobPosting, VacancyRow } from "./types";
 
 // This file mirrors lib/db.local.ts function-for-function, but reads/writes
 // PostgreSQL (Supabase) instead of a local JSON file. lib/db.ts picks this
@@ -51,6 +51,7 @@ function mapJobRow(row: any, vacancyRows: VacancyRow[]): JobPosting {
       ageRelaxation: row.age_relaxation || undefined,
     },
     jobType: row.job_type,
+    jobCategories: parsePgArray(row.job_categories) as JobListingCategory[],
     salary: row.salary || undefined,
     applicationFee: row.application_fee || undefined,
     dates: {
@@ -229,7 +230,9 @@ export async function queryJobs(
   }
 
   const wantedStatus = filters.status ?? "published";
-  if (wantedStatus !== "all") {
+  if (filters.includeExpired && !filters.status) {
+    conditions.push(`${RESOLVED_STATUS_SQL} IN ('published', 'expired')`);
+  } else if (wantedStatus !== "all") {
     addCondition(`${RESOLVED_STATUS_SQL} = ?`, wantedStatus);
   }
 
@@ -263,6 +266,10 @@ export async function queryJobs(
     addCondition(`job_type = ANY(?::job_type_t[])`, filters.jobType);
   }
 
+  if (filters.jobCategory) {
+    addCondition(`? = ANY(job_categories)`, filters.jobCategory);
+  }
+
   if (filters.state && filters.state !== "all") {
     addCondition(`(all_india = true OR state = ?)`, filters.state);
   }
@@ -292,13 +299,16 @@ export async function queryJobs(
 
   const sort = filters.sort ?? "latest";
   const orderBy =
-    sort === "closing_soon"
-      ? "last_date ASC"
+    sort === "last_date_latest"
+      ? "last_date DESC NULLS LAST"
+      : sort === "closing_soon"
+      ? "last_date ASC NULLS LAST"
       : sort === "most_viewed"
       ? "views DESC"
       : "created_at DESC";
 
   const indiaTodayPriority = "CASE WHEN last_date = (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 0 ELSE 1 END ASC";
+  const sortPriority = sort === "last_date_latest" ? "" : `${indiaTodayPriority}, `;
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 12;
   const offset = (page - 1) * pageSize;
@@ -313,7 +323,7 @@ export async function queryJobs(
     ),
     pool.query(
       `select *, ${RESOLVED_STATUS_SQL} as effective_status from jobs ${whereClause}
-       order by ${indiaTodayPriority}, ${orderBy}, created_at desc limit $${dataValues.length - 1} offset $${dataValues.length}`,
+       order by ${sortPriority}${orderBy}, created_at desc limit $${dataValues.length - 1} offset $${dataValues.length}`,
       dataValues
     ),
   ]);
@@ -398,7 +408,7 @@ export async function createJob(
       apply_online_url, official_notification_url, official_website_url,
       content_eligibility, content_additional_details,
       seo_title, seo_meta_description,
-      featured, status, publish_at, last_date_extended, notice_details_pending
+      featured, status, publish_at, last_date_extended, notice_details_pending, job_categories
     ) values (
       $1,$2,$3,$4,$5,$6,
       $7,$8,$9,$10,
@@ -409,7 +419,7 @@ export async function createJob(
       $26,$27,
       $28,$29,
       $30,$31,$32,
-      $33,$34
+      $33,$34,$35
     ) returning *, ${RESOLVED_STATUS_SQL} as effective_status`,
     [
       slug, input.title, input.organization, input.department || null, input.advertisementNumber || null, input.logoUrl || null,
@@ -423,7 +433,7 @@ export async function createJob(
       input.content.additionalDetails || null,
       input.seo.title || null, input.seo.metaDescription || null,
       input.featured, input.status, input.publishAt || null,
-      input.lastDateExtended === true, input.noticeDetailsPending === true,
+      input.lastDateExtended === true, input.noticeDetailsPending === true, input.jobCategories ?? [],
     ]
   );
 
@@ -483,8 +493,8 @@ export async function updateJob(
       content_eligibility=$26, content_additional_details=$27,
       seo_title=$28, seo_meta_description=$29,
       featured=$30, status=$31, publish_at=$32,
-      last_date_extended=$33, notice_details_pending=$34
-    where id = $35
+      last_date_extended=$33, notice_details_pending=$34, job_categories=$35
+    where id = $36
     returning *, ${RESOLVED_STATUS_SQL} as effective_status`,
     [
       slug, merged.title, merged.organization, merged.department || null, merged.advertisementNumber || null, merged.logoUrl || null,
@@ -499,6 +509,7 @@ export async function updateJob(
       merged.seo.title || null, merged.seo.metaDescription || null,
       merged.featured, merged.status, merged.publishAt || null,
       merged.lastDateExtended === true, merged.noticeDetailsPending === true,
+      merged.jobCategories ?? [],
       id,
     ]
   );
