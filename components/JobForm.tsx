@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORY_LABELS, JOB_TYPE_LABELS, QUALIFICATION_LABELS } from "@/lib/types";
+import { CATEGORY_LABELS, JOB_LISTING_CATEGORIES, JOB_TYPE_LABELS, QUALIFICATION_LABELS } from "@/lib/types";
 import type { Category, JobPosting, JobType, Qualification } from "@/lib/types";
 import RichTextEditor from "./RichTextEditor";
 import VacancyRowsEditor from "./VacancyRowsEditor";
@@ -93,6 +93,24 @@ export default function JobForm({
               This is an All India vacancy
             </label>
           </div>
+        </div>
+      </Section>
+
+      {/* Public job listing categories */}
+      <Section title="Jobs by Category" hint="Select one or more public categories. These are separate from Open / OBC / SC / ST eligibility categories.">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {JOB_LISTING_CATEGORIES.map((category) => (
+            <label key={category.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-ink-900/10 px-3 py-2.5 text-sm text-ink-800 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input
+                type="checkbox"
+                name="jobCategories"
+                value={category.value}
+                defaultChecked={job?.jobCategories?.includes(category.value)}
+                className="h-4 w-4 rounded border-ink-900/30 text-brand-600"
+              />
+              {category.label}
+            </label>
+          ))}
         </div>
       </Section>
 
