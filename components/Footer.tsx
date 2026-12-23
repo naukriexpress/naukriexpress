@@ -27,6 +27,10 @@ export default function Footer() {
           </h3>
           <ul className="space-y-2 text-sm text-white/80">
             <li><Link href="/jobs" className="hover:text-white">Latest Jobs</Link></li>
+            <li><Link href="/#highest-vacancy-heading" className="hover:text-white">Highest Vacancy Jobs</Link></li>
+            <li><Link href="/#highest-vacancy-apprentice-heading" className="hover:text-white">Highest Vacancy Apprentice</Link></li>
+            <li><Link href="/apprentice" className="hover:text-white">Apprenticeship</Link></li>
+            <li><Link href="/education" className="hover:text-white">Education</Link></li>
             <li><Link href="/jobs?jobType=government" className="hover:text-white">Government Jobs</Link></li>
             <li><Link href="/jobs?state=Maharashtra" className="hover:text-white">Maharashtra Jobs</Link></li>
             <li><Link href="/admit-card" className="hover:text-white">Admit Card</Link></li>
@@ -41,6 +45,7 @@ export default function Footer() {
           <ul className="space-y-2 text-sm text-white/80">
             <li><Link href="/answer-key" className="hover:text-white">Answer Key</Link></li>
             <li><Link href="/syllabus" className="hover:text-white">Syllabus</Link></li>
+            <li><Link href="/scholarship" className="hover:text-white">Scholarship</Link></li>
             <li><Link href="/admin/login" className="hover:text-white">Admin Login</Link></li>
           </ul>
         </div>
