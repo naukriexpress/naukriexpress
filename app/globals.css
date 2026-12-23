@@ -6154,3 +6154,79 @@ main {
     will-change: auto;
   }
 }
+
+
+/* Browse jobs by category — placed below the yellow quick-navigation menu. */
+.job-category-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-top: 7px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+}
+.job-category-nav::-webkit-scrollbar { display: none; }
+.job-category-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 0 8px 0 2px;
+  color: #234b41;
+  font-size: 13px;
+  font-weight: 850;
+}
+.job-category-nav-label svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.job-category-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid #bfd2ee;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17477e;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(20 54 94 / 6%);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.job-category-chip:hover {
+  transform: translateY(-1px);
+  border-color: #83addd;
+  background: #edf5ff;
+  color: #0e3c70;
+}
+html[data-theme="dark"] .job-category-nav-label { color: #d9e9df; }
+html[data-theme="dark"] .job-category-chip {
+  border-color: #3d5c7a;
+  background: #172b40;
+  color: #d7eaff;
+}
+html[data-theme="dark"] .job-category-chip:hover {
+  border-color: #6e9dcb;
+  background: #213d5b;
+  color: #ffffff;
+}
+@media (max-width: 767px) {
+  .job-category-nav { min-height: 42px; gap: 7px; padding-top: 5px; padding-bottom: 6px; }
+  .job-category-nav-label { font-size: 11px; gap: 5px; padding-right: 3px; }
+  .job-category-nav-label svg { width: 15px; height: 15px; flex-basis: 15px; }
+  .job-category-chip { min-height: 31px; padding: 5px 11px; font-size: 11px; }
+}
