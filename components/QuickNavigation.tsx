@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";\nimport { JOB_LISTING_CATEGORIES } from "@/lib/types";
 
 type IconName = "apprentice" | "education" | "results" | "answer" | "syllabus" | "scholarship" | "contact";
 
@@ -66,6 +66,21 @@ export default function QuickNavigation() {
             </Link>
           );
         })}
+      </nav>
+      <nav className="container-page job-category-nav" aria-label="Jobs by category">
+        <span className="job-category-nav-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+          Jobs by Category:
+        </span>
+        {JOB_LISTING_CATEGORIES.map((category) => (
+          <Link
+            key={category.value}
+            href={`/jobs?jobCategory=${category.value}`}
+            className="job-category-chip"
+          >
+            {category.label}
+          </Link>
+        ))}
       </nav>
     </div>
   );
