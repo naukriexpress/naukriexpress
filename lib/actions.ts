@@ -8,6 +8,7 @@ import { stripChatGptUtmSource } from "./url-utils";
 import type {
   Category,
   Gender,
+  JobListingCategory,
   JobPosting,
   JobStatus,
   JobType,
@@ -72,6 +73,7 @@ function buildJobFromForm(formData: FormData) {
     formData,
     "qualification"
   );
+  const jobCategories = parseCheckboxList<JobListingCategory>(formData, "jobCategories");
 
   const vacancyBreakdown = parseVacancyRows(formData);
 
@@ -123,6 +125,7 @@ function buildJobFromForm(formData: FormData) {
     },
 
     jobType: String(formData.get("jobType") || "government") as JobType,
+    jobCategories,
     salary: String(formData.get("salary") || "") || undefined,
     applicationFee:
       String(formData.get("applicationFee") || "") || undefined,
