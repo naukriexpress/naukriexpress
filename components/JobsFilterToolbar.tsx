@@ -57,9 +57,13 @@ export default function JobsFilterToolbar({
   const lastDate = value(searchParams.lastDate);
   const q = value(searchParams.q);
   const pageSize = value(searchParams.pageSize, "9");
-  const sort = value(searchParams.sort, pageSize === "50" ? "closing_soon" : "latest");
+  const categoryParam = value(searchParams.jobCategory);
+  const sort = value(searchParams.sort, categoryParam ? "last_date_latest" : pageSize === "50" ? "closing_soon" : "latest");
 
-  const categoryParam = value(searchParams.jobCategory);\n  const resetHref = [categoryParam ? `jobCategory=${encodeURIComponent(categoryParam)}` : "", pageSize === "50" ? "pageSize=50" : ""].filter(Boolean).length\n    ? `/jobs?${[categoryParam ? `jobCategory=${encodeURIComponent(categoryParam)}` : "", pageSize === "50" ? "pageSize=50" : ""].filter(Boolean).join("&")}`\n    : "/jobs";
+  const resetParts: string[] = [];
+  if (categoryParam) resetParts.push("jobCategory=" + encodeURIComponent(categoryParam));
+  if (pageSize === "50") resetParts.push("pageSize=50");
+  const resetHref = resetParts.length ? "/jobs?" + resetParts.join("&") : "/jobs";
 
   return (
     <form
