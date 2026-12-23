@@ -71,6 +71,8 @@ export interface JobPosting {
   };
 
   jobType: JobType;
+  /** Admin-selected public browse categories. */
+  jobCategories?: JobListingCategory[];
   salary?: string;
   applicationFee?: string;
 
@@ -128,6 +130,8 @@ export interface JobFilters {
   categories?: Category[];
   qualifications?: Qualification[];
   jobType?: JobType[];
+  jobCategory?: JobListingCategory;
+  includeExpired?: boolean;
   state?: string;
   district?: string;
   minAge?: number;
