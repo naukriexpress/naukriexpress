@@ -6230,3 +6230,137 @@ html[data-theme="dark"] .job-category-chip:hover {
   .job-category-nav-label svg { width: 15px; height: 15px; flex-basis: 15px; }
   .job-category-chip { min-height: 31px; padding: 5px 11px; font-size: 11px; }
 }
+
+
+/* Compact live dashboard above the Admit Card sidebar panel. */
+.today-nx-dashboard {
+  width: 100%;
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid #e1e5eb;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgb(20 35 55 / 5%);
+}
+.today-nx-heading {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #191927;
+  color: #ffffff;
+}
+.today-nx-heading h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.today-nx-live {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #e33436;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: .025em;
+}
+.today-nx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.today-nx-card {
+  display: flex;
+  min-width: 0;
+  min-height: 84px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid #e1e5ec;
+  border-radius: 11px;
+  background: #f1f4fa;
+  text-decoration: none !important;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.today-nx-card:hover {
+  border-color: #bac9dc;
+  background: #eaf0f8;
+}
+.today-nx-value {
+  display: block;
+  color: #194d85;
+  font-size: 22px;
+  font-weight: 950;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.today-nx-card--orange .today-nx-value {
+  color: #bd4a19;
+}
+.today-nx-label {
+  display: block;
+  color: #172333;
+  font-size: 11.5px;
+  font-weight: 850;
+  line-height: 1.22;
+}
+.today-nx-note {
+  display: block;
+  color: #657181;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+html[data-theme="dark"] .today-nx-dashboard {
+  border-color: #35485d;
+  background: #111d2e;
+}
+html[data-theme="dark"] .today-nx-heading {
+  background: #0b1422;
+}
+html[data-theme="dark"] .today-nx-card {
+  border-color: #34475d;
+  background: #1a2a3e;
+}
+html[data-theme="dark"] .today-nx-card:hover {
+  border-color: #55708d;
+  background: #20364e;
+}
+html[data-theme="dark"] .today-nx-value {
+  color: #a9d1ff;
+}
+html[data-theme="dark"] .today-nx-card--orange .today-nx-value {
+  color: #ffad7b;
+}
+html[data-theme="dark"] .today-nx-label {
+  color: #edf4fc;
+}
+html[data-theme="dark"] .today-nx-note {
+  color: #b0bfd0;
+}
+@media (max-width: 480px) {
+  .today-nx-dashboard { padding: 7px; border-radius: 13px; }
+  .today-nx-heading { min-height: 39px; padding: 6px 9px; }
+  .today-nx-heading h2 { font-size: 14px; }
+  .today-nx-grid { gap: 6px; margin-top: 7px; }
+  .today-nx-card { min-height: 78px; padding: 7px 8px; }
+  .today-nx-value { font-size: 21px; }
+  .today-nx-label { font-size: 10.5px; }
+  .today-nx-note { font-size: 9px; }
+}

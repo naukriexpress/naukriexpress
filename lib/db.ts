@@ -105,6 +105,45 @@ export async function getDistinctStates(): Promise<string[]> {
   return local.getDistinctStates();
 }
 
+export type TodayDashboardStats = {
+  newJobs24h: number;
+  totalJobPosts: number;
+  officialUpdates24h: number;
+  totalOfficialUpdates: number;
+  closingThisWeek: number;
+  openJobsNow: number;
+};
+
+export async function getTodayDashboardStats(): Promise<TodayDashboardStats> {
+  if (usePg()) return (await import("./db.pg")).getTodayDashboardStats();
+
+  const jobs = await local.getAllJobsRaw();
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const [year, month, day] = today.split("-").map(Number);
+  const weekEnd = new Date(Date.UTC(year, month - 1, day + 7)).toISOString().slice(0, 10);
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const publicJobs = jobs.filter((job) => job.status === "published" || job.status === "expired");
+  const openJobs = jobs.filter(
+    (job) => job.status === "published" && (!job.dates.lastDate || job.dates.lastDate >= today)
+  );
+
+  return {
+    newJobs24h: openJobs.filter((job) => new Date(job.createdAt).getTime() >= cutoff).length,
+    totalJobPosts: publicJobs.length,
+    officialUpdates24h: 0,
+    totalOfficialUpdates: 0,
+    closingThisWeek: openJobs.filter(
+      (job) => Boolean(job.dates.lastDate) && job.dates.lastDate! >= today && job.dates.lastDate! <= weekEnd
+    ).length,
+    openJobsNow: openJobs.length,
+  };
+}
+
 export async function getHeaderData(): Promise<{
   closingToday: number;
   liveJobs: number;

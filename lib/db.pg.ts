@@ -538,6 +538,108 @@ export async function getDistinctStates(): Promise<string[]> {
   return rows.map((r) => r.state);
 }
 
+export async function getTodayDashboardStats(): Promise<{
+  newJobs24h: number;
+  totalJobPosts: number;
+  officialUpdates24h: number;
+  totalOfficialUpdates: number;
+  closingThisWeek: number;
+  openJobsNow: number;
+}> {
+  const pool = getPool();
+  const { rows } = await pool.query(`
+    WITH india_today AS (
+      SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS today
+    ),
+    resolved_jobs AS (
+      SELECT
+        j.*,
+        CASE
+          WHEN j.status = 'draft' THEN 'draft'
+          WHEN j.status = 'scheduled' AND j.publish_at IS NOT NULL AND j.publish_at > now() THEN 'scheduled'
+          WHEN j.last_date < i.today THEN 'expired'
+          ELSE 'published'
+        END AS effective_status
+      FROM jobs j
+      CROSS JOIN india_today i
+    ),
+    job_metrics AS (
+      SELECT
+        count(*) FILTER (
+          WHERE effective_status IN ('published', 'expired')
+        )::int AS total_job_posts,
+        count(*) FILTER (
+          WHERE effective_status = 'published'
+        )::int AS open_jobs_now,
+        count(*) FILTER (
+          WHERE effective_status = 'published'
+            AND created_at >= now() - interval '24 hours'
+        )::int AS new_jobs_24h,
+        count(*) FILTER (
+          WHERE effective_status = 'published'
+            AND last_date >= (now() AT TIME ZONE 'Asia/Kolkata')::date
+            AND last_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date + 7
+        )::int AS closing_this_week
+      FROM resolved_jobs
+    ),
+    update_metrics AS (
+      SELECT
+        (
+          SELECT count(*)::int
+          FROM admit_card_links
+          WHERE created_at >= now() - interval '24 hours'
+        ) +
+        (
+          SELECT count(*)::int
+          FROM admit_cards
+          WHERE status = 'published'
+            AND created_at >= now() - interval '24 hours'
+        ) +
+        (
+          SELECT count(*)::int
+          FROM site_updates
+          WHERE category IN ('results', 'answer-key')
+            AND coalesce(is_deleted, false) = false
+            AND created_at >= now() - interval '24 hours'
+        ) AS official_updates_24h,
+        (
+          SELECT count(*)::int
+          FROM admit_card_links
+        ) +
+        (
+          SELECT count(*)::int
+          FROM admit_cards
+          WHERE status = 'published'
+        ) +
+        (
+          SELECT count(*)::int
+          FROM site_updates
+          WHERE category IN ('results', 'answer-key')
+            AND coalesce(is_deleted, false) = false
+        ) AS total_official_updates
+    )
+    SELECT
+      job_metrics.new_jobs_24h,
+      job_metrics.total_job_posts,
+      job_metrics.closing_this_week,
+      job_metrics.open_jobs_now,
+      update_metrics.official_updates_24h,
+      update_metrics.total_official_updates
+    FROM job_metrics
+    CROSS JOIN update_metrics
+  `);
+
+  const row = rows[0] ?? {};
+  return {
+    newJobs24h: Number(row.new_jobs_24h) || 0,
+    totalJobPosts: Number(row.total_job_posts) || 0,
+    officialUpdates24h: Number(row.official_updates_24h) || 0,
+    totalOfficialUpdates: Number(row.total_official_updates) || 0,
+    closingThisWeek: Number(row.closing_this_week) || 0,
+    openJobsNow: Number(row.open_jobs_now) || 0,
+  };
+}
+
 export async function getHeaderData(): Promise<{
   closingToday: number;
   liveJobs: number;
