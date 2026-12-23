@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { getPool } from "./pgClient";
 import { slugify } from "./db.local";
-import type { HomepageJobSummary, JobFilters, JobListingCategory, JobPosting, VacancyRow } from "./types";
+import type { HomepageCustomNavigationLink, HomepageJobSummary, JobFilters, JobListingCategory, JobPosting, VacancyRow } from "./types";
 
 // This file mirrors lib/db.local.ts function-for-function, but reads/writes
 // PostgreSQL (Supabase) instead of a local JSON file. lib/db.ts picks this
@@ -152,6 +152,38 @@ export async function getJobBySlug(slug: string): Promise<JobPosting | undefined
   if (rows.length === 0) return undefined;
   const vacancyMap = await fetchVacancyRowsForJobs([rows[0].id]);
   return mapJobRow(rows[0], vacancyMap.get(rows[0].id) || []);
+}
+
+const cachedHomepageCustomNavigationLinks = unstable_cache(
+  async (): Promise<HomepageCustomNavigationLink[]> => {
+    try {
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT id, label, href, is_active, sort_order
+         FROM public.site_navigation_links
+         WHERE is_active = TRUE
+         ORDER BY sort_order ASC, created_at ASC, id ASC`
+      );
+      return rows.map((row) => ({
+        id: String(row.id),
+        label: String(row.label),
+        href: String(row.href),
+        isActive: row.is_active === true,
+        sortOrder: Number(row.sort_order) || 0,
+      }));
+    } catch (error) {
+      // Fixed homepage links come from GitHub JSON and remain available
+      // even if this optional custom-links table is unavailable.
+      console.error("Custom homepage navigation links unavailable:", error);
+      return [];
+    }
+  },
+  ["naukriexpress-homepage-custom-navigation-v1"],
+  { revalidate: 60, tags: ["homepage-custom-navigation"] }
+);
+
+export function getHomepageCustomNavigationLinks(): Promise<HomepageCustomNavigationLink[]> {
+  return cachedHomepageCustomNavigationLinks();
 }
 
 const cachedHomepageJobSummaries = unstable_cache(
