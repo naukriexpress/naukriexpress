@@ -57,11 +57,12 @@ create table jobs (
   age_relaxation text,
 
   job_type job_type_t not null default 'government',
+  job_categories text[] not null default '{}',
   salary text,
   application_fee text,
 
   start_date date,
-  last_date date not null,
+  last_date date,
   exam_date date,
 
   apply_online_url text,
@@ -100,6 +101,7 @@ create table job_vacancy_rows (
 
 -- Indexes tuned for the filter combinations used by lib/db.ts::queryJobs
 create index idx_jobs_status on jobs (status);
+create index idx_jobs_job_categories on jobs using gin (job_categories);
 create index idx_jobs_last_date on jobs (last_date);
 create index idx_jobs_state on jobs (state);
 create index idx_jobs_featured on jobs (featured) where featured = true;
