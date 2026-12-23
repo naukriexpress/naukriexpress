@@ -2,6 +2,18 @@ export type Gender = "male" | "female";
 
 export type Category = "open" | "obc" | "sc" | "st" | "ews";
 
+export const JOB_LISTING_CATEGORIES = [
+  { value: "all_india_govt_jobs", label: "All India Govt Jobs" },
+  { value: "state_govt_jobs", label: "State Govt Jobs" },
+  { value: "bank_jobs", label: "Bank Jobs" },
+  { value: "teaching_jobs", label: "Teaching Jobs" },
+  { value: "engineering_jobs", label: "Engineering Jobs" },
+  { value: "railway_jobs", label: "Railway Jobs" },
+  { value: "police_defence_jobs", label: "Police/Defence Jobs" },
+] as const;
+
+export type JobListingCategory = (typeof JOB_LISTING_CATEGORIES)[number]["value"];
+
 export type Qualification =
   | "10th"
   | "12th"
@@ -59,6 +71,8 @@ export interface JobPosting {
   };
 
   jobType: JobType;
+  /** Admin-selected public browse categories. */
+  jobCategories?: JobListingCategory[];
   salary?: string;
   applicationFee?: string;
 
@@ -116,6 +130,8 @@ export interface JobFilters {
   categories?: Category[];
   qualifications?: Qualification[];
   jobType?: JobType[];
+  jobCategory?: JobListingCategory;
+  includeExpired?: boolean;
   state?: string;
   district?: string;
   minAge?: number;
@@ -123,7 +139,7 @@ export interface JobFilters {
   lastDate?: "today" | "week" | "month" | "upcoming";
   featuredOnly?: boolean;
   status?: JobStatus | "all";
-  sort?: "latest" | "closing_soon" | "most_viewed";
+  sort?: "latest" | "closing_soon" | "most_viewed" | "last_date_latest";
   page?: number;
   pageSize?: number;
 }

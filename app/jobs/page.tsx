@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDistinctStates, queryJobs } from "@/lib/db";
-import type { Category, JobFilters, JobType, Qualification } from "@/lib/types";
+import { JOB_LISTING_CATEGORIES } from "@/lib/types";
+import type { Category, JobFilters, JobListingCategory, JobType, Qualification } from "@/lib/types";
 import CompactJobRow from "@/components/CompactJobRow";
 import JobsFilterToolbar from "@/components/JobsFilterToolbar";
 
@@ -38,10 +39,12 @@ export async function generateMetadata({
     indexableParams[0][0] === "page" &&
     firstValue(indexableParams[0][1]) === "1";
   const isBaseListing = indexableParams.length === 0 || isPageOneOnly;
+  const categoryParam = firstValue(searchParams.jobCategory);
+  const isKnownJobCategory = JOB_LISTING_CATEGORIES.some((item) => item.value === categoryParam);
   const isSingleFacet =
     indexableParams.length === 1 &&
-    ["state", "jobType"].includes(indexableParams[0][0]) &&
-    Boolean(firstValue(indexableParams[0][1]));
+    ((["state", "jobType"].includes(indexableParams[0][0]) && Boolean(firstValue(indexableParams[0][1]))) ||
+      (indexableParams[0][0] === "jobCategory" && isKnownJobCategory));
   const facetName = isSingleFacet ? indexableParams[0][0] : "";
   const facetValue = isSingleFacet
     ? firstValue(indexableParams[0][1]) || ""
@@ -52,7 +55,14 @@ export async function generateMetadata({
   let description = DEFAULT_JOBS_DESCRIPTION;
   let canonical = `${SITE_URL}/jobs`;
 
-  if (facetName === "state") {
+  if (facetName === "jobCategory") {
+    const category = JOB_LISTING_CATEGORIES.find((item) => item.value === facetValue);
+    if (category) {
+      title = `Latest ${category.label}`;
+      description = `Browse ${category.label.toLowerCase()} recruitment updates on NaukriExpress. Find vacancies, eligibility, deadlines and official application links. Jobs are sorted by latest last date, with posts that have no announced last date kept at the bottom.`;
+      canonical = `${SITE_URL}/jobs?jobCategory=${encodeURIComponent(category.value)}`;
+    }
+  } else if (facetName === "state") {
     title = `Latest Jobs in ${facetValue}`;
     description = `Browse current government and private job vacancies in ${facetValue}. Check eligibility, vacancy details, application deadlines and official links on NaukriExpress.`;
     canonical = `${SITE_URL}/jobs?state=${encodeURIComponent(facetValue)}`;
@@ -132,6 +142,8 @@ function buildFilters(searchParams: SP): JobFilters {
     categories: arr(searchParams.categories) as Category[],
     qualifications: arr(searchParams.qualifications) as Qualification[],
     jobType: arr(searchParams.jobType) as JobType[],
+    jobCategory: str(searchParams.jobCategory) as JobListingCategory | undefined,
+    includeExpired: Boolean(str(searchParams.jobCategory)),
     state: str(searchParams.state),
     minAge: num(searchParams.minAge),
     maxAge: num(searchParams.maxAge),
@@ -139,7 +151,7 @@ function buildFilters(searchParams: SP): JobFilters {
     // View All Jobs (50 cards) defaults to the nearest application deadline first.
     sort:
       (str(searchParams.sort) as JobFilters["sort"]) ||
-      (requestedPageSize === 50 ? "closing_soon" : "latest"),
+      (str(searchParams.jobCategory) ? "last_date_latest" : requestedPageSize === 50 ? "closing_soon" : "latest"),
     page,
     pageSize: Math.min(Math.max(requestedPageSize, 1), 50),
   };
@@ -166,6 +178,10 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
   const currentPage = filters.page || 1;
 
   const activeChips: { label: string; href: string }[] = [];
+  if (filters.jobCategory) {
+    const listingCategory = JOB_LISTING_CATEGORIES.find((item) => item.value === filters.jobCategory);
+    if (listingCategory) activeChips.push({ label: listingCategory.label, href: `jobCategory=${listingCategory.value}` });
+  }
   if (filters.gender && filters.gender !== "all") activeChips.push({ label: `Gender: ${filters.gender}`, href: "gender" });
   filters.categories?.forEach((c) => activeChips.push({ label: c.toUpperCase(), href: `categories:${c}` }));
   filters.qualifications?.forEach((q) => activeChips.push({ label: q, href: `qualifications:${q}` }));
@@ -174,15 +190,17 @@ export default async function JobsPage({ searchParams }: { searchParams: SP }) {
     <div className="container-page py-8">
       <div className="mb-6">
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900">
-          {filters.q
-            ? `Search results for "${filters.q}"`
-            : filters.state
-              ? `Latest Jobs in ${filters.state}`
-              : filters.jobType?.includes("government")
-                ? "Latest Government Jobs"
-                : filters.jobType?.includes("private")
-                  ? "Latest Private Jobs"
-                  : "Latest Jobs"}
+          {filters.jobCategory
+            ? `Latest ${JOB_LISTING_CATEGORIES.find((item) => item.value === filters.jobCategory)?.label || "Jobs"}`
+            : filters.q
+              ? `Search results for "${filters.q}"`
+              : filters.state
+                ? `Latest Jobs in ${filters.state}`
+                : filters.jobType?.includes("government")
+                  ? "Latest Government Jobs"
+                  : filters.jobType?.includes("private")
+                    ? "Latest Private Jobs"
+                    : "Latest Jobs"}
         </h1>
       </div>
 

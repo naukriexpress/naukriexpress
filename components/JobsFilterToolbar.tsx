@@ -57,9 +57,13 @@ export default function JobsFilterToolbar({
   const lastDate = value(searchParams.lastDate);
   const q = value(searchParams.q);
   const pageSize = value(searchParams.pageSize, "9");
-  const sort = value(searchParams.sort, pageSize === "50" ? "closing_soon" : "latest");
+  const categoryParam = value(searchParams.jobCategory);
+  const sort = value(searchParams.sort, categoryParam ? "last_date_latest" : pageSize === "50" ? "closing_soon" : "latest");
 
-  const resetHref = pageSize === "50" ? "/jobs?pageSize=50" : "/jobs";
+  const resetParts: string[] = [];
+  if (categoryParam) resetParts.push("jobCategory=" + encodeURIComponent(categoryParam));
+  if (pageSize === "50") resetParts.push("pageSize=50");
+  const resetHref = resetParts.length ? "/jobs?" + resetParts.join("&") : "/jobs";
 
   return (
     <form
@@ -69,6 +73,7 @@ export default function JobsFilterToolbar({
     >
       <input type="hidden" name="page" value="1" />
       <input type="hidden" name="pageSize" value={pageSize} />
+      {value(searchParams.jobCategory) && <input type="hidden" name="jobCategory" value={value(searchParams.jobCategory)} />}
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -230,6 +235,7 @@ export default function JobsFilterToolbar({
               <option value="closing_soon">Nearest last date</option>
               <option value="latest">Newest first</option>
               <option value="most_viewed">Most viewed</option>
+              <option value="last_date_latest">Latest last date first</option>
             </select>
             <CloseFilterPopover />
           </div>

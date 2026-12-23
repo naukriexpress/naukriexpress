@@ -109,7 +109,9 @@ export function queryJobs(filters: JobFilters): {
 
   // By default only show live, published jobs to public-facing queries.
   const wantedStatus = filters.status ?? "published";
-  if (wantedStatus !== "all") {
+  if (filters.includeExpired && !filters.status) {
+    jobs = jobs.filter((j) => j.status === "published" || j.status === "expired");
+  } else if (wantedStatus !== "all") {
     jobs = jobs.filter((j) => j.status === wantedStatus);
   }
 
@@ -161,6 +163,10 @@ export function queryJobs(filters: JobFilters): {
 
   if (filters.jobType && filters.jobType.length > 0) {
     jobs = jobs.filter((j) => filters.jobType!.includes(j.jobType));
+  }
+
+  if (filters.jobCategory) {
+    jobs = jobs.filter((j) => (j.jobCategories ?? []).includes(filters.jobCategory!));
   }
 
   if (filters.state && filters.state !== "all") {
@@ -218,6 +224,17 @@ export function queryJobs(filters: JobFilters): {
   jobs.sort((a, b) => {
     const aClosingToday = a.dates.lastDate?.slice(0, 10) === indiaToday ? 0 : 1;
     const bClosingToday = b.dates.lastDate?.slice(0, 10) === indiaToday ? 0 : 1;
+    if (sort === "last_date_latest") {
+      const aDate = a.dates.lastDate ? new Date(a.dates.lastDate).getTime() : Number.NaN;
+      const bDate = b.dates.lastDate ? new Date(b.dates.lastDate).getTime() : Number.NaN;
+      const aHasDate = Number.isFinite(aDate);
+      const bHasDate = Number.isFinite(bDate);
+      if (aHasDate && bHasDate) return (bDate - aDate) || (new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      if (aHasDate) return -1;
+      if (bHasDate) return 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+
     if (aClosingToday !== bClosingToday) return aClosingToday - bClosingToday;
 
     if (sort === "closing_soon") {
