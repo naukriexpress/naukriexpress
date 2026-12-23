@@ -6,7 +6,6 @@ import { getPool } from "@/lib/pgClient";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = "https://www.naukriexpress.space";
 
 type NavigationInput = {
   id: string;
