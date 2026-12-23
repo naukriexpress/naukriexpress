@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import HighestVacancySections from "@/components/HighestVacancySections";
+import fixedSectionLinks from "@/data/homepage-static-section-links.json";
+import { getHomepageCustomNavigationLinks } from "@/lib/db";
 
 const SITE_URL = "https://www.naukriexpress.space";
 
@@ -32,7 +34,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  // The seven fixed links are imported from GitHub JSON and never queried from Supabase.
+  // Only admin-added links are fetched from the separate custom-navigation table.
+  const customSectionLinks = await getHomepageCustomNavigationLinks();
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -66,16 +71,27 @@ export default function HomePage() {
               { label: "Highest Vacancy Apprentice", href: "/#highest-vacancy-apprentice-heading" },
               { label: "Latest Jobs", href: "/jobs" },
               { label: "Apprenticeship", href: "/apprentice" },
-              { label: "Admit Cards", href: "/admit-card" },
-              { label: "Education", href: "/education" },
-              { label: "Results", href: "/results" },
-              { label: "Answer Key", href: "/answer-key" },
-              { label: "Syllabus", href: "/syllabus" },
-              { label: "Scholarship", href: "/scholarship" },
-              { label: "Contact Us", href: "/contact" },
             ].map((item) => (
               <Link
                 key={item.label}
+                href={item.href}
+                className="rounded-lg border border-brand-100 bg-white px-3 py-3 text-center text-sm font-semibold text-ink-800 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50"
+              >
+                {item.label}
+              </Link>
+            ))}
+            {fixedSectionLinks.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-lg border border-brand-100 bg-white px-3 py-3 text-center text-sm font-semibold text-ink-800 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50"
+              >
+                {item.label}
+              </Link>
+            ))}
+            {customSectionLinks.map((item) => (
+              <Link
+                key={item.id}
                 href={item.href}
                 className="rounded-lg border border-brand-100 bg-white px-3 py-3 text-center text-sm font-semibold text-ink-800 shadow-sm transition-colors hover:border-brand-300 hover:bg-brand-50"
               >

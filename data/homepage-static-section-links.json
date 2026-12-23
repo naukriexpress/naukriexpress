@@ -1,0 +1,30 @@
+[
+  {
+    "label": "Admit Cards",
+    "href": "/admit-card"
+  },
+  {
+    "label": "Education",
+    "href": "/education"
+  },
+  {
+    "label": "Results",
+    "href": "/results"
+  },
+  {
+    "label": "Answer Key",
+    "href": "/answer-key"
+  },
+  {
+    "label": "Syllabus",
+    "href": "/syllabus"
+  },
+  {
+    "label": "Scholarship",
+    "href": "/scholarship"
+  },
+  {
+    "label": "Contact Us",
+    "href": "/contact"
+  }
+]

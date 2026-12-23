@@ -32,6 +32,21 @@ create table admins (
   created_at timestamptz not null default now()
 );
 
+-- Admin-added homepage links. The fixed seven core sections live in GitHub JSON.
+create table site_navigation_links (
+  id uuid primary key default gen_random_uuid(),
+  label varchar(60) not null check (length(btrim(label)) > 0),
+  href text not null check (length(btrim(href)) > 0),
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index idx_site_navigation_links_active_order
+  on site_navigation_links (is_active, sort_order, created_at);
+
+
 create table jobs (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,

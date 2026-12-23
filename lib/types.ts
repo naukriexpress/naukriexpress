@@ -14,6 +14,15 @@ export const JOB_LISTING_CATEGORIES = [
 
 export type JobListingCategory = (typeof JOB_LISTING_CATEGORIES)[number]["value"];
 
+/** Custom homepage links added later from the admin panel and stored in Supabase. */
+export interface HomepageCustomNavigationLink {
+  id: string;
+  label: string;
+  href: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
 export type Qualification =
   | "10th"
   | "12th"

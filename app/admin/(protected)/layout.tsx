@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/admit-card", label: "Manage Admit Card", icon: "📄" },
   { href: "/admin/ticker", label: "Manage Ticker", icon: "⚡" },
   { href: "/admin/updates", label: "Manage Messages", icon: "💬" },
+  { href: "/admin/navigation", label: "Manage Navigation Links", icon: "🔗" },
   { href: "/admin/results", label: "Manage Results", icon: "🏆" },
   { href: "/admin/answer-key", label: "Manage Answer Key", icon: "📝" },
   { href: "/admin/syllabus", label: "Manage Syllabus", icon: "📚" },

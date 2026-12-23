@@ -1,6 +1,6 @@
 import { cache } from "react";
 import * as local from "./db.local";
-import type { HomepageJobSummary, JobFilters, JobPosting } from "./types";
+import type { HomepageCustomNavigationLink, HomepageJobSummary, JobFilters, JobPosting } from "./types";
 
 // Whenever DATABASE_URL is present (e.g. set in Vercel or .env.local from
 // your Supabase connection string), every function below reads/writes
@@ -34,6 +34,11 @@ export const getJobBySlug = cache(async (slug: string): Promise<JobPosting | und
   if (usePg()) return (await import("./db.pg")).getJobBySlug(slug);
   return local.getJobBySlug(slug);
 });
+
+export async function getHomepageCustomNavigationLinks(): Promise<HomepageCustomNavigationLink[]> {
+  if (usePg()) return (await import("./db.pg")).getHomepageCustomNavigationLinks();
+  return [];
+}
 
 export async function getHomepageJobSummaries(): Promise<HomepageJobSummary[]> {
   if (usePg()) return (await import("./db.pg")).getHomepageJobSummaries();
