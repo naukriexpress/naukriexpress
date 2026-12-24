@@ -120,7 +120,7 @@ export default function RunningTicker() {
         </div>
 
         <div className="nx-running-line-viewport" ref={viewportRef}>
-          <div className="nx-running-line-track" style={{ animationDuration: String(duration) + "s" }}>
+          <div className="nx-running-line-track" style={{ ["--nx-running-duration" as any]: String(duration) + "s" }}>
             {[0, 1].map((copy) => (
               <div
                 key={copy}
