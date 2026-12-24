@@ -16,6 +16,18 @@ function newId() {
     : `line-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function previewHref(input: string): string | null {
+  const value = input.trim();
+  if (!value) return null;
+  if (value.startsWith("#")) return value;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  if (/^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#].*)?$/i.test(value)) {
+    return "https://" + value;
+  }
+  if (/^https?:\/\//i.test(value)) return value;
+  return "/" + value.replace(/^\/+/, "");
+}
+
 export default function AdminTickerPage() {
   const [items, setItems] = useState<RunningLineItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -197,10 +209,24 @@ export default function AdminTickerPage() {
                   <input
                     value={item.href}
                     onChange={(event) => updateItem(item.id, { href: event.target.value })}
-                    placeholder="/jobs/example or https://official-site.gov.in"
+                    placeholder="/jobs/example or official-site.gov.in"
                     disabled={saving}
                     className="w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2.5 text-sm text-ink-900"
                   />
+                  <span className="mt-1 block text-[10px] text-ink-700/60">Internal: /jobs/example · External: official-site.gov.in (https:// auto-added)</span>
+                  {item.href.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const destination = previewHref(item.href);
+                        if (destination) window.open(destination, "_blank", "noopener,noreferrer");
+                      }}
+                      disabled={saving}
+                      className="mt-2 text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900 disabled:opacity-50"
+                    >
+                      Test Link ↗
+                    </button>
+                  )}
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 self-center rounded-lg border border-ink-900/10 px-3 py-2.5 text-sm font-semibold text-ink-800">
