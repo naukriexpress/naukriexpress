@@ -43,7 +43,7 @@ export default function RunningTicker() {
   }, []);
 
   const activeItems = useMemo(
-    () => items.filter((item) => item.isActive && item.text.trim() && item.href.trim()),
+    () => items.filter((item) => item.isActive && item.text.trim()),
     [items]
   );
 
@@ -76,14 +76,20 @@ export default function RunningTicker() {
                   const external = /^https?:\/\//i.test(item.href);
                   return (
                     <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
-                      <a
-                        href={item.href}
-                        target={external ? "_blank" : undefined}
-                        rel={external ? "noopener noreferrer" : undefined}
-                        tabIndex={copy === 1 ? -1 : 0}
-                      >
-                        {item.text}
-                      </a>
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          target={external ? "_blank" : undefined}
+                          rel={external ? "noopener noreferrer" : undefined}
+                          tabIndex={copy === 1 ? -1 : 0}
+                        >
+                          {item.text}
+                        </a>
+                      ) : (
+                        <span className="nx-running-line-unlinked" aria-label={item.text}>
+                          {item.text}
+                        </span>
+                      )}
                       {index < activeItems.length - 1 && (
                         <span className="nx-running-line-separator" aria-hidden="true">|</span>
                       )}
