@@ -50,10 +50,10 @@ function formatLastDate(value?: string): string {
 function getCountdownCopy(daysLeft: number): { accessible: string } {
   if (daysLeft <= 0) return { accessible: "Last date is today" };
   if (daysLeft === 1) return { accessible: "1 day remaining" };
-  return { accessible: `${daysLeft} days remaining` };
+  return { accessible: \`\${daysLeft} days remaining\` };
 }
 
-/** Show the remaining deadline as a plain, static circular number. */
+/** Sample 1: wide, red outlined two-line deadline pill. */
 function CountdownCircle({
   daysLeft,
   tone,
@@ -66,18 +66,24 @@ function CountdownCircle({
   compact?: boolean;
 }) {
   const countdown = getCountdownCopy(daysLeft);
-  const value = Math.max(0, daysLeft);
+  const heading = daysLeft <= 0 ? "ENDS" : "ENDS IN";
+  const remaining = daysLeft <= 0
+    ? "TODAY"
+    : daysLeft === 1
+      ? "1 DAY"
+      : \`\${daysLeft} DAYS\`;
 
   return (
     <span
-      className={`highest-vacancy-countdown !grid ${compact ? "!h-8 !w-8 !text-sm" : "!h-11 !w-11 !text-base sm:!h-12 sm:!w-12"} !shrink-0 !place-items-center !rounded-full !p-0 !font-black ${daysLeft === 0 ? "deadline-today-bubble" : ""}`}
+      className={\`highest-vacancy-countdown highest-vacancy-countdown-pill \${compact ? "is-compact" : "is-regular"} \${daysLeft === 0 ? "deadline-today-bubble" : ""}\`}
       data-tone={tone}
       data-deadline-today={daysLeft === 0 ? "true" : "false"}
       data-urgent={daysLeft <= 3 ? "true" : "false"}
       aria-label={countdown.accessible}
-      title={`Last date: ${lastDate}`}
+      title={\`Last date: \${lastDate}\`}
     >
-      {value}
+      <span className="highest-vacancy-countdown-kicker">{heading}</span>
+      <strong className="highest-vacancy-countdown-days">{remaining}</strong>
     </span>
   );
 }
