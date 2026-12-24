@@ -216,12 +216,13 @@ export default function HighestVacancyJobs({
                         {formatLastDate(job.dates.lastDate)}
                       </span>
                     </span>
-                    <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--compact" aria-label={`${formatVacancies(vacancies)} vacancies`}>
-    <strong>{formatVacancies(vacancies)}</strong>
-    <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
-  </span>
-</span>
-<span className="hidden lg:flex shrink-0 flex-col items-end justify-center gap-1">
+                    <span className="hidden sm:inline-flex lg:hidden shrink-0 items-center">
+                      <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--compact" aria-label={`${formatVacancies(vacancies)} vacancies`}>
+                        <strong>{formatVacancies(vacancies)}</strong>
+                        <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
+                      </span>
+                    </span>
+                    <span className="hidden lg:flex shrink-0 flex-col items-end justify-center gap-1">
   <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--regular" aria-label={`${formatVacancies(vacancies)} vacancies`}>
     <strong>{formatVacancies(vacancies)}</strong>
     <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
