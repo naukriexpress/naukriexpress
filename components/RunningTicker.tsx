@@ -14,6 +14,7 @@ export default function RunningTicker() {
   const [items, setItems] = useState<RunningLineItem[]>([]);
   const [copies, setCopies] = useState(2);
   const [duration, setDuration] = useState(18);
+  const [stickyTop, setStickyTop] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
 
@@ -43,6 +44,33 @@ export default function RunningTicker() {
     return () => {
       active = false;
       window.clearInterval(interval);
+    };
+  }, []);
+
+  // Keep the ticker pinned immediately below the site's sticky header while the page scrolls.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>(".site-header-shell");
+    if (!header) return;
+
+    let frame = 0;
+    const measureHeader = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setStickyTop(Math.ceil(header.getBoundingClientRect().height));
+      });
+    };
+
+    measureHeader();
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(measureHeader)
+      : null;
+    observer?.observe(header);
+    window.addEventListener("resize", measureHeader);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", measureHeader);
     };
   }, []);
 
@@ -108,7 +136,7 @@ export default function RunningTicker() {
   ).flat();
 
   return (
-    <div className="container-page nx-running-line-wrap" aria-label="Latest NaukriExpress updates">
+    <div className="container-page nx-running-line-wrap" aria-label="Latest NaukriExpress updates" style={{ ["--nx-running-sticky-top" as any]: String(stickyTop) + "px" }}>
       <section className="nx-running-line">
         <div className="nx-running-line-label">
           <svg viewBox="0 0 24 24" aria-hidden="true">
