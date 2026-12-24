@@ -65,37 +65,35 @@ export default function RunningTicker() {
         </div>
 
         <div className="nx-running-line-viewport">
-          <div className="nx-running-line-track" style={{ animationDuration: `${duration}s` }}>
+          <div className="nx-running-line-track" style={{ animationDuration: String(duration) + "s" }}>
             {[0, 1].map((copy) => (
               <div
                 key={copy}
                 className="nx-running-line-group"
                 aria-hidden={copy === 1 ? true : undefined}
               >
-                {activeItems.map((item, index) => {
-                  const external = /^https?:\/\//i.test(item.href);
-                  return (
-                    <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
-                      {item.href ? (
-                        <a
-                          href={item.href}
-                          target={external ? "_blank" : undefined}
-                          rel={external ? "noopener noreferrer" : undefined}
-                          tabIndex={copy === 1 ? -1 : 0}
-                        >
-                          {item.text}
-                        </a>
-                      ) : (
-                        <span className="nx-running-line-unlinked" aria-label={item.text}>
-                          {item.text}
-                        </span>
-                      )}
-                      {index < activeItems.length - 1 && (
-                        <span className="nx-running-line-separator" aria-hidden="true">|</span>
-                      )}
-                    </span>
-                  );
-                })}
+                {activeItems.map((item, index) => (
+                  <span className="nx-running-line-item" key={String(copy) + "-" + item.id}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target="_self"
+                        tabIndex={copy === 1 ? -1 : 0}
+                        aria-label={item.text + " — open link"}
+                        draggable={false}
+                      >
+                        {item.text}
+                      </a>
+                    ) : (
+                      <span className="nx-running-line-unlinked" aria-label={item.text}>
+                        {item.text}
+                      </span>
+                    )}
+                    {index < activeItems.length - 1 && (
+                      <span className="nx-running-line-separator" aria-hidden="true">|</span>
+                    )}
+                  </span>
+                ))}
               </div>
             ))}
           </div>

@@ -6447,6 +6447,11 @@ html[data-theme="dark"] .today-nx-note {
   gap: 20px;
 }
 .nx-running-line-item a {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  cursor: pointer;
+  pointer-events: auto;
   color: #123f83;
   font-size: 13px;
   font-weight: 850;
@@ -6456,6 +6461,7 @@ html[data-theme="dark"] .today-nx-note {
 }
 .nx-running-line-item a:hover {
   color: #b91c1c;
+  text-decoration-thickness: 2px;
   text-decoration: underline;
 }
 .nx-running-line-unlinked {
