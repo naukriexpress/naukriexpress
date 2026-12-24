@@ -26,14 +26,14 @@ function normalizeHref(input: string): string | null {
   if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return value;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#].*)?$/i.test(value)) {
     const path = value.replace(/^\/+/, "");
-    return path && !path.includes("\\") ? \`/\${path}\` : null;
+    return path && !path.includes("\\") ? "/" + path : null;
   }
 
   // Accept domains pasted without a protocol and repair the common https:/ typo.
   const repaired = value.replace(/^(https?):\/(?!\/)/i, "$1://");
   const candidate = /^[a-z][a-z0-9+.-]*:/i.test(repaired)
     ? repaired
-    : \`https://\${repaired}\`;
+    : "https://" + repaired;
 
   try {
     const parsed = new URL(candidate);
