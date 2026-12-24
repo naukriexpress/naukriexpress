@@ -6534,3 +6534,97 @@ html[data-theme="dark"] .nx-running-line-end {
 }
 /* The ticker is an explicitly requested live information strip, so keep it moving
    even when other decorative site animations are disabled by static mode. */
+
+
+/* Sample 1 deadline pill: replace numeric countdown circles in both homepage vacancy sections. */
+.highest-vacancy-countdown-pill {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: 106px !important;
+  min-width: 106px !important;
+  max-width: 106px !important;
+  height: 49px !important;
+  min-height: 49px !important;
+  padding: 5px 8px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  border: 2px solid #e15b60 !important;
+  border-radius: 999px !important;
+  background: #fff4f3 !important;
+  color: #b91c1c !important;
+  box-shadow: 0 1px 3px rgb(185 28 28 / 10%) !important;
+  line-height: 1.05 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+.highest-vacancy-countdown-kicker {
+  display: block !important;
+  color: inherit !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .035em !important;
+  line-height: 1 !important;
+}
+.highest-vacancy-countdown-days {
+  display: block !important;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 950 !important;
+  line-height: 1.05 !important;
+}
+.highest-vacancy-countdown-pill.is-compact {
+  width: 82px !important;
+  min-width: 82px !important;
+  max-width: 82px !important;
+  height: 39px !important;
+  min-height: 39px !important;
+  padding: 4px 5px !important;
+  border-width: 1.7px !important;
+}
+.highest-vacancy-countdown-pill.is-compact .highest-vacancy-countdown-kicker {
+  font-size: 8px !important;
+}
+.highest-vacancy-countdown-pill.is-compact .highest-vacancy-countdown-days {
+  font-size: 10px !important;
+}
+.highest-vacancy-countdown-pill[data-urgent="false"] {
+  border-color: #d87979 !important;
+  background: #fff8f7 !important;
+  color: #a52a2a !important;
+}
+html[data-theme="dark"] .highest-vacancy-countdown-pill {
+  border-color: #d56b70 !important;
+  background: #482527 !important;
+  color: #ffe0e0 !important;
+}
+html[data-theme="dark"] .highest-vacancy-countdown-pill[data-urgent="false"] {
+  border-color: #ad7477 !important;
+  background: #38282b !important;
+  color: #f3c7c9 !important;
+}
+@media (min-width: 640px) {
+  .highest-vacancy-countdown-pill.is-regular {
+    width: 106px !important;
+    min-width: 106px !important;
+    max-width: 106px !important;
+    height: 49px !important;
+    min-height: 49px !important;
+  }
+}
+@media (max-width: 639px) {
+  .highest-vacancy-countdown-pill.is-compact {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    height: 37px !important;
+    min-height: 37px !important;
+  }
+  .highest-vacancy-countdown-pill.is-compact .highest-vacancy-countdown-kicker {
+    font-size: 7.5px !important;
+  }
+  .highest-vacancy-countdown-pill.is-compact .highest-vacancy-countdown-days {
+    font-size: 9px !important;
+  }
+}
