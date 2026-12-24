@@ -6425,13 +6425,14 @@ html[data-theme="dark"] .today-nx-note {
   width: max-content;
   min-width: max-content;
   align-items: center;
-  animation-name: nxRunningLineMarquee;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  /* Override the site's universal static-mode animation reset for this requested ticker only. */
+  animation: nxRunningLineMarquee var(--nx-running-duration, 28s) linear infinite !important;
+  animation-delay: 0s !important;
+  will-change: transform !important;
 }
 .nx-running-line:hover .nx-running-line-track,
 .nx-running-line:focus-within .nx-running-line-track {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 .nx-running-line-group {
   display: flex;
@@ -6523,11 +6524,5 @@ html[data-theme="dark"] .nx-running-line-end {
   .nx-running-line-separator { font-size: 14px; }
   .nx-running-line-end { padding-right: 6px; font-size: 20px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nx-running-line-track {
-    animation: none !important;
-  }
-  .nx-running-line-viewport {
-    overflow-x: auto;
-  }
-}
+/* The ticker is an explicitly requested live information strip, so keep it moving
+   even when other decorative site animations are disabled by static mode. */
