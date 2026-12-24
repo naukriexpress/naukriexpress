@@ -200,20 +200,18 @@ export default function HighestVacancyApprentice({
                       {job.title}
                     </span>
                     <span className="ml-auto flex shrink-0 flex-col items-end justify-center gap-1 sm:hidden">
-                      <span className={`highest-vacancy-post-badge inline-flex items-center rounded-full px-2 py-1 text-[10px] font-extrabold ${daysLeft === 0 ? "text-red-700" : ""}`} data-tone={tone}>
-                        {formatVacancies(vacancies)}
-                      </span>
+                      <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--compact" aria-label={`${formatVacancies(vacancies)} vacancies`}>
+    <strong>{formatVacancies(vacancies)}</strong>
+    <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
+  </span>
                       <span className={`inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-bold leading-none ${daysLeft === 0 ? "border-red-300 bg-red-50 text-red-700" : "border-ink-900/10 bg-white text-ink-800"}`}>
                         {formatLastDate(job.dates.lastDate)}
                       </span>
                     </span>
-                    <span className="hidden sm:inline-flex lg:hidden shrink-0 items-center">
-                      <span
-                        className="highest-vacancy-post-badge highest-vacancy-row-post inline-flex shrink-0 items-center rounded-full !px-2 !py-1 !text-[10px] font-extrabold sm:!text-xs"
-                        data-tone={tone}
-                      >
-                        {formatVacancies(vacancies)} Posts
-                      </span>
+                    <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--compact" aria-label={`${formatVacancies(vacancies)} vacancies`}>
+    <strong>{formatVacancies(vacancies)}</strong>
+    <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
+  </span>
                     </span>
                     <span className="hidden sm:inline-flex lg:hidden shrink-0 items-center rounded-md border border-ink-900/10 bg-white px-2 py-1 text-[9px] font-bold leading-none text-ink-800 sm:text-[11px]">
                       {formatLastDate(job.dates.lastDate)}
@@ -226,9 +224,10 @@ export default function HighestVacancyApprentice({
                       />
                     </span>
                     <span className="hidden lg:flex shrink-0 flex-col items-end justify-center gap-1">
-                      <span className="highest-vacancy-post-badge highest-vacancy-row-post inline-flex items-center rounded-full !px-2.5 !py-1.5 !text-xs font-extrabold" data-tone={tone} aria-label={formatVacancies(vacancies) + " vacancies"}>
-                        {formatVacancies(vacancies)}
-                      </span>
+                      <span className="highest-vacancy-vacancy-pill highest-vacancy-vacancy-pill--regular" aria-label={`${formatVacancies(vacancies)} vacancies`}>
+    <strong>{formatVacancies(vacancies)}</strong>
+    <span>{vacancies === 1 ? "Vacancy" : "Vacancies"}</span>
+  </span>
                       <span className={`inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-bold leading-none ${daysLeft === 0 ? "border-red-300 bg-red-50 text-red-700" : "border-ink-900/10 bg-white text-ink-800"}`}>
                         {formatLastDate(job.dates.lastDate).replace(/\//g, "-")}
                       </span>
