@@ -79,8 +79,7 @@ export default function RunningTicker() {
                       {item.href ? (
                         <a
                           href={item.href}
-                          target={external ? "_blank" : undefined}
-                          rel={external ? "noopener noreferrer" : undefined}
+                          target="_self"
                           tabIndex={copy === 1 ? -1 : 0}
                           aria-label={`${item.text} — open link`}
                           draggable={false}
