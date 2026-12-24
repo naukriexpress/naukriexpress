@@ -65,7 +65,7 @@ export default function RunningTicker() {
         </div>
 
         <div className="nx-running-line-viewport">
-          <div className="nx-running-line-track" style={{ animationDuration: `${duration}s` }}>
+          <div className="nx-running-line-track" style={{ animationDuration: String(duration) + "s" }}>
             {[0, 1].map((copy) => (
               <div
                 key={copy}
@@ -73,13 +73,13 @@ export default function RunningTicker() {
                 aria-hidden={copy === 1 ? true : undefined}
               >
                 {activeItems.map((item, index) => (
-                  <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
+                  <span className="nx-running-line-item" key={String(copy) + "-" + item.id}>
                     {item.href ? (
                       <a
                         href={item.href}
                         target="_self"
                         tabIndex={copy === 1 ? -1 : 0}
-                        aria-label={`${item.text} — open link`}
+                        aria-label={item.text + " — open link"}
                         draggable={false}
                       >
                         {item.text}
@@ -94,38 +94,6 @@ export default function RunningTicker() {
                     )}
                   </span>
                 ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <span className="nx-running-line-end" aria-hidden="true">»</span>
-      </section>
-    </div>
-  );
-}
-
-                    <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
-                      {item.href ? (
-                        <a
-                          href={item.href}
-                          target="_self"
-                          tabIndex={copy === 1 ? -1 : 0}
-                          aria-label={`${item.text} — open link`}
-                          draggable={false}
-                        >
-                          {item.text}
-                        </a>
-                      ) : (
-                        <span className="nx-running-line-unlinked" aria-label={item.text}>
-                          {item.text}
-                        </span>
-                      )}
-                      {index < activeItems.length - 1 && (
-                        <span className="nx-running-line-separator" aria-hidden="true">|</span>
-                      )}
-                    </span>
-                  );
-                })}
               </div>
             ))}
           </div>
