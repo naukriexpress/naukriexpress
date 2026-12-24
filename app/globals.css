@@ -6628,3 +6628,66 @@ html[data-theme="dark"] .highest-vacancy-countdown-pill[data-urgent="false"] {
     font-size: 9px !important;
   }
 }
+
+
+/* Sample 1 — consistent green vacancy pill with count and singular/plural label. */
+.highest-vacancy-vacancy-pill {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: 100% !important;
+  padding: 7px 11px !important;
+  border: 1px solid #2f6e63 !important;
+  border-radius: 999px !important;
+  background: #39766b !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 4px rgb(27 76 66 / 18%) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+}
+.highest-vacancy-vacancy-pill strong {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 950 !important;
+  line-height: 1 !important;
+}
+.highest-vacancy-vacancy-pill > span {
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: .005em;
+}
+.highest-vacancy-vacancy-pill--compact {
+  gap: 4px !important;
+  padding: 6px 8px !important;
+}
+.highest-vacancy-vacancy-pill--compact strong {
+  font-size: 11px !important;
+}
+.highest-vacancy-vacancy-pill--compact > span {
+  font-size: 9px !important;
+}
+.highest-vacancy-vacancy-pill--regular {
+  min-height: 30px;
+}
+html[data-theme="dark"] .highest-vacancy-vacancy-pill {
+  border-color: #6aa697 !important;
+  background: #28665a !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 25%) !important;
+}
+@media (max-width: 380px) {
+  .highest-vacancy-vacancy-pill--compact {
+    gap: 3px !important;
+    padding: 5px 7px !important;
+  }
+  .highest-vacancy-vacancy-pill--compact > span {
+    font-size: 8.5px !important;
+  }
+}
