@@ -6630,17 +6630,21 @@ html[data-theme="dark"] .highest-vacancy-countdown-pill[data-urgent="false"] {
 }
 
 
-/* Sample 1 — consistent green vacancy pill with count and singular/plural label. */
+/* Uniform green vacancy pills: every count keeps exactly the same dimensions on all cards and breakpoints. */
 .highest-vacancy-vacancy-pill {
   display: inline-flex !important;
-  flex: 0 0 auto !important;
+  flex: 0 0 112px !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
-  width: max-content !important;
-  min-width: max-content !important;
-  max-width: 100% !important;
-  padding: 7px 11px !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  height: 31px !important;
+  min-height: 31px !important;
+  max-height: 31px !important;
+  padding: 4px 7px !important;
   border: 1px solid #2f6e63 !important;
   border-radius: 999px !important;
   background: #39766b !important;
@@ -6648,46 +6652,50 @@ html[data-theme="dark"] .highest-vacancy-countdown-pill[data-urgent="false"] {
   box-shadow: 0 2px 4px rgb(27 76 66 / 18%) !important;
   line-height: 1 !important;
   white-space: nowrap !important;
+  overflow: hidden !important;
   font-variant-numeric: tabular-nums;
 }
 .highest-vacancy-vacancy-pill strong {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
   color: #ffffff !important;
-  font-size: 13px !important;
+  font-size: 11px !important;
   font-weight: 950 !important;
   line-height: 1 !important;
 }
 .highest-vacancy-vacancy-pill > span {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
   color: #ffffff !important;
-  font-size: 10px !important;
+  font-size: 9px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
-  letter-spacing: .005em;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
 }
-.highest-vacancy-vacancy-pill--compact {
+/* Keep compact and regular variants identical in size and type. */
+.highest-vacancy-vacancy-pill--compact,
+.highest-vacancy-vacancy-pill--regular {
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  height: 31px !important;
+  min-height: 31px !important;
+  max-height: 31px !important;
   gap: 4px !important;
-  padding: 6px 8px !important;
+  padding: 4px 7px !important;
 }
-.highest-vacancy-vacancy-pill--compact strong {
+.highest-vacancy-vacancy-pill--compact strong,
+.highest-vacancy-vacancy-pill--regular strong {
   font-size: 11px !important;
 }
-.highest-vacancy-vacancy-pill--compact > span {
+.highest-vacancy-vacancy-pill--compact > span,
+.highest-vacancy-vacancy-pill--regular > span {
   font-size: 9px !important;
-}
-.highest-vacancy-vacancy-pill--regular {
-  min-height: 30px;
 }
 html[data-theme="dark"] .highest-vacancy-vacancy-pill {
   border-color: #6aa697 !important;
   background: #28665a !important;
   color: #ffffff !important;
   box-shadow: 0 2px 5px rgb(0 0 0 / 25%) !important;
-}
-@media (max-width: 380px) {
-  .highest-vacancy-vacancy-pill--compact {
-    gap: 3px !important;
-    padding: 5px 7px !important;
-  }
-  .highest-vacancy-vacancy-pill--compact > span {
-    font-size: 8.5px !important;
-  }
 }
