@@ -6458,6 +6458,12 @@ html[data-theme="dark"] .today-nx-note {
   color: #b91c1c;
   text-decoration: underline;
 }
+.nx-running-line-unlinked {
+  color: #123f83;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.2;
+}
 .nx-running-line-separator {
   color: #9a6a16;
   font-size: 16px;
@@ -6478,7 +6484,8 @@ html[data-theme="dark"] .nx-running-line {
   border-color: #9f7a35;
   background: linear-gradient(90deg, #28231a 0%, #1b2633 100%);
 }
-html[data-theme="dark"] .nx-running-line-item a {
+html[data-theme="dark"] .nx-running-line-item a,
+html[data-theme="dark"] .nx-running-line-unlinked {
   color: #c6ddff;
 }
 html[data-theme="dark"] .nx-running-line-item a:hover {
@@ -6505,7 +6512,8 @@ html[data-theme="dark"] .nx-running-line-end {
   .nx-running-line-label svg { width: 16px; height: 16px; }
   .nx-running-line-group,
   .nx-running-line-item { gap: 13px; }
-  .nx-running-line-item a { font-size: 11px; }
+  .nx-running-line-item a,
+  .nx-running-line-unlinked { font-size: 11px; }
   .nx-running-line-separator { font-size: 14px; }
   .nx-running-line-end { padding-right: 6px; font-size: 20px; }
 }
