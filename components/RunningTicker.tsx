@@ -72,9 +72,38 @@ export default function RunningTicker() {
                 className="nx-running-line-group"
                 aria-hidden={copy === 1 ? true : undefined}
               >
-                {activeItems.map((item, index) => {
-                  const external = /^https?:\/\//i.test(item.href);
-                  return (
+                {activeItems.map((item, index) => (
+                  <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target="_self"
+                        tabIndex={copy === 1 ? -1 : 0}
+                        aria-label={`${item.text} — open link`}
+                        draggable={false}
+                      >
+                        {item.text}
+                      </a>
+                    ) : (
+                      <span className="nx-running-line-unlinked" aria-label={item.text}>
+                        {item.text}
+                      </span>
+                    )}
+                    {index < activeItems.length - 1 && (
+                      <span className="nx-running-line-separator" aria-hidden="true">|</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <span className="nx-running-line-end" aria-hidden="true">»</span>
+      </section>
+    </div>
+  );
+}
+
                     <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
                       {item.href ? (
                         <a
