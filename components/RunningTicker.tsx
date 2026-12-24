@@ -82,6 +82,8 @@ export default function RunningTicker() {
                           target={external ? "_blank" : undefined}
                           rel={external ? "noopener noreferrer" : undefined}
                           tabIndex={copy === 1 ? -1 : 0}
+                          aria-label={`${item.text} — open link`}
+                          draggable={false}
                         >
                           {item.text}
                         </a>
