@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import HighestVacancySections from "@/components/HighestVacancySections";
+import RunningTicker from "@/components/RunningTicker";
 import fixedSectionLinks from "@/data/homepage-static-section-links.json";
 import { getHomepageCustomNavigationLinks } from "@/lib/db";
 
@@ -52,6 +53,9 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
+
+      {/* Clickable latest updates line sits between Jobs by Category and Highest Vacancy Jobs. */}
+      <RunningTicker />
 
       {/* Highlight the currently open recruitments with the most confirmed vacancies. */}
       <HighestVacancySections />

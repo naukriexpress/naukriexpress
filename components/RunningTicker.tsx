@@ -1,59 +1,107 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-const DEFAULT_TEXT =
-  "🔥 Welcome to NaukriExpress - Latest Government Job Updates!";
+type RunningLineItem = {
+  id: string;
+  text: string;
+  href: string;
+  isActive: boolean;
+  sortOrder: number;
+};
 
 export default function RunningTicker() {
-  const [text, setText] = useState(DEFAULT_TEXT);
+  const [items, setItems] = useState<RunningLineItem[]>([]);
 
   useEffect(() => {
     let active = true;
 
     async function loadTicker() {
       try {
-        const response = await fetch("/api/ticker", {
-          cache: "no-store",
-        });
-
+        const response = await fetch("/api/ticker", { cache: "no-store" });
         if (!response.ok) return;
-
         const data = await response.json();
-
-        if (active && typeof data.text === "string") {
-          setText(data.text);
+        if (active && Array.isArray(data.items)) {
+          setItems(data.items.filter((item: RunningLineItem) =>
+            item &&
+            typeof item.id === "string" &&
+            typeof item.text === "string" &&
+            typeof item.href === "string"
+          ));
         }
       } catch (error) {
-        console.error("Unable to load ticker:", error);
+        console.error("Unable to load running line:", error);
       }
     }
 
     loadTicker();
-
-    // Update ticker every 30 seconds.
-    const interval = setInterval(loadTicker, 30000);
-
+    const interval = window.setInterval(loadTicker, 30000);
     return () => {
       active = false;
-      clearInterval(interval);
+      window.clearInterval(interval);
     };
   }, []);
 
-  if (!text) return null;
+  const activeItems = useMemo(
+    () => items.filter((item) => item.isActive && item.text.trim()),
+    [items]
+  );
+
+  if (!activeItems.length) return null;
+
+  const messageLength = activeItems.reduce((sum, item) => sum + item.text.length, 0);
+  const duration = Math.max(24, Math.min(58, 18 + messageLength * 0.12));
 
   return (
-    <div className="flex items-center overflow-hidden bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-inner">
-      <span className="mr-3 shrink-0 rounded bg-white px-2 py-0.5 text-xs font-bold uppercase text-amber-700">
-        Latest Update
-      </span>
-
-      <div className="w-full overflow-hidden whitespace-nowrap">
-        <div className="inline-block animate-marquee pl-5 font-medium">
-          {text}
+    <div className="container-page nx-running-line-wrap" aria-label="Latest NaukriExpress updates">
+      <section className="nx-running-line">
+        <div className="nx-running-line-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10v4h4l10 5V5L7 10H3Z" />
+            <path d="m7 14 2 6h4l-3-7M20 9l2-2M20 15l2 2" />
+          </svg>
+          <span>Latest Updates</span>
+          <span className="nx-running-line-colon">:</span>
         </div>
-      </div>
+
+        <div className="nx-running-line-viewport">
+          <div className="nx-running-line-track" style={{ animationDuration: `${duration}s` }}>
+            {[0, 1].map((copy) => (
+              <div
+                key={copy}
+                className="nx-running-line-group"
+                aria-hidden={copy === 1 ? true : undefined}
+              >
+                {activeItems.map((item, index) => {
+                  const external = /^https?:\/\//i.test(item.href);
+                  return (
+                    <span className="nx-running-line-item" key={`${copy}-${item.id}`}>
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          target={external ? "_blank" : undefined}
+                          rel={external ? "noopener noreferrer" : undefined}
+                          tabIndex={copy === 1 ? -1 : 0}
+                        >
+                          {item.text}
+                        </a>
+                      ) : (
+                        <span className="nx-running-line-unlinked" aria-label={item.text}>
+                          {item.text}
+                        </span>
+                      )}
+                      {index < activeItems.length - 1 && (
+                        <span className="nx-running-line-separator" aria-hidden="true">|</span>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <span className="nx-running-line-end" aria-hidden="true">»</span>
+      </section>
     </div>
   );
 }

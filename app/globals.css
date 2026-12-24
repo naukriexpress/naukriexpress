@@ -6364,3 +6364,164 @@ html[data-theme="dark"] .today-nx-note {
   .today-nx-label { font-size: 10.5px; }
   .today-nx-note { font-size: 9px; }
 }
+
+
+/* NaukriExpress homepage clickable running line — between category navigation and vacancy cards. */
+@keyframes nxRunningLineMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.nx-running-line-wrap {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+.nx-running-line {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  align-items: center;
+  overflow: hidden;
+  border: 1.5px solid #e4b64a;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #fff8e6 0%, #fffdf6 100%);
+  box-shadow: 0 2px 8px rgb(126 86 16 / 9%);
+}
+.nx-running-line-label {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: 10px 8px 8px 10px;
+  background: linear-gradient(105deg, #b91c1c 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .01em;
+  box-shadow: 4px 0 12px rgb(127 29 29 / 15%);
+}
+.nx-running-line-label svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nx-running-line-colon { opacity: .85; }
+.nx-running-line-viewport {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nx-running-line-track {
+  display: flex;
+  width: max-content;
+  min-width: max-content;
+  align-items: center;
+  animation-name: nxRunningLineMarquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.nx-running-line:hover .nx-running-line-track,
+.nx-running-line:focus-within .nx-running-line-track {
+  animation-play-state: paused;
+}
+.nx-running-line-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 20px;
+  padding-right: 30px;
+}
+.nx-running-line-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 20px;
+}
+.nx-running-line-item a {
+  color: #123f83;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.2;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.nx-running-line-item a:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+.nx-running-line-unlinked {
+  color: #123f83;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.nx-running-line-separator {
+  color: #9a6a16;
+  font-size: 16px;
+  font-weight: 900;
+}
+.nx-running-line-end {
+  display: inline-flex;
+  height: 100%;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 10px 0 4px;
+  background: linear-gradient(90deg, rgb(255 253 246 / 0%), #fffdf6 35%);
+  color: #b91c1c;
+  font-size: 24px;
+  font-weight: 900;
+}
+html[data-theme="dark"] .nx-running-line {
+  border-color: #9f7a35;
+  background: linear-gradient(90deg, #28231a 0%, #1b2633 100%);
+}
+html[data-theme="dark"] .nx-running-line-item a,
+html[data-theme="dark"] .nx-running-line-unlinked {
+  color: #c6ddff;
+}
+html[data-theme="dark"] .nx-running-line-item a:hover {
+  color: #fca5a5;
+}
+html[data-theme="dark"] .nx-running-line-separator,
+html[data-theme="dark"] .nx-running-line-end {
+  color: #fca5a5;
+}
+html[data-theme="dark"] .nx-running-line-end {
+  background: linear-gradient(90deg, rgb(27 38 51 / 0%), #1b2633 35%);
+}
+@media (max-width: 640px) {
+  .nx-running-line-wrap { margin-top: 7px; }
+  .nx-running-line {
+    height: 42px;
+    border-radius: 10px;
+  }
+  .nx-running-line-label {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .nx-running-line-label svg { width: 16px; height: 16px; }
+  .nx-running-line-group,
+  .nx-running-line-item { gap: 13px; }
+  .nx-running-line-item a,
+  .nx-running-line-unlinked { font-size: 11px; }
+  .nx-running-line-separator { font-size: 14px; }
+  .nx-running-line-end { padding-right: 6px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-running-line-track {
+    animation: none !important;
+  }
+  .nx-running-line-viewport {
+    overflow-x: auto;
+  }
+}
