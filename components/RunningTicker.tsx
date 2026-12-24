@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type RunningLineItem = {
   id: string;
@@ -12,6 +12,10 @@ type RunningLineItem = {
 
 export default function RunningTicker() {
   const [items, setItems] = useState<RunningLineItem[]>([]);
+  const [copies, setCopies] = useState(2);
+  const [duration, setDuration] = useState(18);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,10 +51,61 @@ export default function RunningTicker() {
     [items]
   );
 
+  const messageLength = activeItems.reduce((sum, item) => sum + item.text.length, 0);
+
+  useEffect(() => {
+    if (!activeItems.length) return;
+
+    const viewport = viewportRef.current;
+    const group = groupRef.current;
+    if (!viewport || !group) return;
+
+    let frame = 0;
+
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const viewportWidth = viewport.clientWidth;
+        const baseSequenceWidth = group.scrollWidth / Math.max(copies, 1);
+
+        if (viewportWidth > 0 && baseSequenceWidth > 0) {
+          // Repeat short sequences enough times to fill the viewport, even for one message.
+          const requiredCopies = Math.max(
+            2,
+            Math.min(40, Math.ceil((viewportWidth + 36) / baseSequenceWidth) + 1)
+          );
+          setCopies((current) => current === requiredCopies ? current : requiredCopies);
+
+          // Keep a consistent pixel speed regardless of how many messages are present.
+          const nextDuration = Math.max(12, Math.min(60, baseSequenceWidth * requiredCopies / 55));
+          setDuration((current) => Math.abs(current - nextDuration) < 0.5 ? current : nextDuration);
+        }
+      });
+    };
+
+    measure();
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(measure)
+      : null;
+
+    observer?.observe(viewport);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [activeItems.length, messageLength, copies]);
+
   if (!activeItems.length) return null;
 
-  const messageLength = activeItems.reduce((sum, item) => sum + item.text.length, 0);
-  const duration = Math.max(24, Math.min(58, 18 + messageLength * 0.12));
+  const repeatedItems = Array.from({ length: copies }, (_, copyIndex) =>
+    activeItems.map((item, index) => ({
+      ...item,
+      repeatKey: String(copyIndex) + "-" + String(index) + "-" + item.id,
+    }))
+  ).flat();
 
   return (
     <div className="container-page nx-running-line-wrap" aria-label="Latest NaukriExpress updates">
@@ -64,16 +119,17 @@ export default function RunningTicker() {
           <span className="nx-running-line-colon">:</span>
         </div>
 
-        <div className="nx-running-line-viewport">
+        <div className="nx-running-line-viewport" ref={viewportRef}>
           <div className="nx-running-line-track" style={{ animationDuration: String(duration) + "s" }}>
             {[0, 1].map((copy) => (
               <div
                 key={copy}
+                ref={copy === 0 ? groupRef : undefined}
                 className="nx-running-line-group"
                 aria-hidden={copy === 1 ? true : undefined}
               >
-                {activeItems.map((item, index) => (
-                  <span className="nx-running-line-item" key={String(copy) + "-" + item.id}>
+                {repeatedItems.map((item) => (
+                  <span className="nx-running-line-item" key={String(copy) + "-" + item.repeatKey}>
                     {item.href ? (
                       <a
                         href={item.href}
@@ -89,9 +145,7 @@ export default function RunningTicker() {
                         {item.text}
                       </span>
                     )}
-                    {index < activeItems.length - 1 && (
-                      <span className="nx-running-line-separator" aria-hidden="true">|</span>
-                    )}
+                    <span className="nx-running-line-separator" aria-hidden="true">•</span>
                   </span>
                 ))}
               </div>
