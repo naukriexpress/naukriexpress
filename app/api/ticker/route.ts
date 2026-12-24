@@ -17,14 +17,31 @@ type RunningLine = {
   sortOrder: number;
 };
 
-function safeHref(value: string): boolean {
-  if (!value || value.length > 1000 || value.trim() !== value) return false;
-  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return true;
+function normalizeHref(input: string): string | null {
+  const value = input.trim();
+  if (!value || value.length > 1000 || /[\\r\\n]/.test(value)) return null;
+
+  // Internal pages can be entered as /jobs/example or jobs/example.
+  if (value.startsWith("#")) return value;
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return value;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^(?:www\\.)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?::\\d+)?(?:[/?#].*)?$/i.test(value)) {
+    const path = value.replace(/^\\/+/, "");
+    return path && !path.includes("\\") ? `/${path}` : null;
+  }
+
+  // Accept domains pasted without a protocol and repair the common https:/ typo.
+  const repaired = value.replace(/^(https?):\\/(?!\\/)/i, "$1://");
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(repaired)
+    ? repaired
+    : `https://${repaired}`;
+
   try {
-    const parsed = new URL(value);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (!parsed.hostname || !parsed.hostname.includes(".")) return null;
+    return parsed.toString();
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -153,14 +170,15 @@ export async function POST(request: Request) {
       }
 
       const text = typeof raw.text === "string" ? raw.text.trim() : "";
-      const href = typeof raw.href === "string" ? raw.href.trim() : "";
+      const rawHref = typeof raw.href === "string" ? raw.href.trim() : "";
+      const href = normalizeHref(rawHref);
       const id = typeof raw.id === "string" && /^[a-z0-9-]{1,80}$/i.test(raw.id)
         ? raw.id
         : randomUUID();
 
-      if (!text || text.length > 500 || !safeHref(href)) {
+      if (!text || text.length > 500 || !href) {
         return NextResponse.json(
-          { error: "Each message needs text (up to 500 characters) and a valid page URL." },
+          { error: "Each message needs text (up to 500 characters) and a valid URL. Use /jobs/example for internal pages or paste a domain such as example.com." },
           { status: 400 }
         );
       }
