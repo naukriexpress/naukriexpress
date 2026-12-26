@@ -105,7 +105,17 @@ export function queryJobs(filters: JobFilters): {
   results: JobPosting[];
   total: number;
 } {
-  let jobs = readAll().map((j) => ({ ...j, status: resolveEffectiveStatus(j) }));
+  return queryJobsFromList(readAll(), filters);
+}
+
+export function queryJobsFromList(
+  sourceJobs: JobPosting[],
+  filters: JobFilters
+): {
+  results: JobPosting[];
+  total: number;
+} {
+  let jobs = sourceJobs.map((j) => ({ ...j, status: resolveEffectiveStatus(j) }));
 
   // By default only show live, published jobs to public-facing queries.
   const wantedStatus = filters.status ?? "published";
