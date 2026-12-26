@@ -250,11 +250,13 @@ export async function queryJobs(
   // Category archive pages combine live server posts with GitHub's read-only expired archive.
   // New posts and all admin writes remain in Supabase.
   if (filters.includeExpired && !filters.status) {
+    const liveJobs = await getAllJobsRaw();
+    const liveSlugs = new Set(liveJobs.map((job) => job.slug));
     const archived = [
       ...(expiredJobsArchive as JobPosting[]),
       ...(expiredApprenticesArchive as JobPosting[]),
-    ];
-    return queryJobsFromList([...(await getAllJobsRaw()), ...archived], filters);
+    ].filter((job) => !liveSlugs.has(job.slug));
+    return queryJobsFromList([...liveJobs, ...archived], filters);
   }
 
   const pool = getPool();
