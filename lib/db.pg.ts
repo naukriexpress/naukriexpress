@@ -1,7 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { getPool } from "./pgClient";
-import { slugify } from "./db.local";
+import { queryJobsFromList, slugify } from "./db.local";
 import type { HomepageCustomNavigationLink, HomepageJobSummary, JobFilters, JobListingCategory, JobPosting, VacancyRow } from "./types";
+import expiredJobsArchive from "@/data/expired-jobs-archive.json";
+import expiredApprenticesArchive from "@/data/expired-apprentices-archive.json";
 
 // This file mirrors lib/db.local.ts function-for-function, but reads/writes
 // PostgreSQL (Supabase) instead of a local JSON file. lib/db.ts picks this
@@ -11,7 +13,7 @@ const RESOLVED_STATUS_SQL = `
   CASE
     WHEN status = 'draft' THEN 'draft'
     WHEN status = 'scheduled' AND publish_at IS NOT NULL AND publish_at > now() THEN 'scheduled'
-    WHEN last_date < CURRENT_DATE THEN 'expired'
+    WHEN COALESCE(extended_last_date, last_date) < CURRENT_DATE THEN 'expired'
     ELSE 'published'
   END
 `;
@@ -56,7 +58,7 @@ function mapJobRow(row: any, vacancyRows: VacancyRow[]): JobPosting {
     applicationFee: row.application_fee || undefined,
     dates: {
       startDate: row.start_date ? toIsoDate(row.start_date) : undefined,
-      lastDate: toIsoDate(row.last_date),
+      lastDate: toIsoDate(row.extended_last_date || row.last_date),
       examDate: row.exam_date ? toIsoDate(row.exam_date) : undefined,
     },
     links: {
@@ -193,7 +195,7 @@ const cachedHomepageJobSummaries = unstable_cache(
       CASE
         WHEN j.status = 'draft' THEN 'draft'
         WHEN j.status = 'scheduled' AND j.publish_at IS NOT NULL AND j.publish_at > now() THEN 'scheduled'
-        WHEN j.last_date < (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 'expired'
+        WHEN COALESCE(j.extended_last_date, j.last_date) < (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 'expired'
         ELSE 'published'
       END
     `;
@@ -201,7 +203,7 @@ const cachedHomepageJobSummaries = unstable_cache(
       `SELECT
          j.id, j.slug, j.title, j.organization, j.job_type,
          ${resolvedStatus} AS effective_status,
-         j.notice_details_pending, j.total_vacancies, j.last_date,
+         j.notice_details_pending, j.total_vacancies, COALESCE(j.extended_last_date, j.last_date) AS last_date,
          COALESCE(
            json_agg(json_build_object('count', v.count) ORDER BY v.sort_order)
              FILTER (WHERE v.id IS NOT NULL),
@@ -247,6 +249,18 @@ export async function incrementViews(id: string): Promise<void> {
 export async function queryJobs(
   filters: JobFilters
 ): Promise<{ results: JobPosting[]; total: number }> {
+  // Category archive pages combine live server posts with GitHub's read-only expired archive.
+  // New posts and all admin writes remain in Supabase.
+  if (filters.includeExpired && !filters.status) {
+    const liveJobs = await getAllJobsRaw();
+    const liveSlugs = new Set(liveJobs.map((job) => job.slug));
+    const archived = [
+      ...(expiredJobsArchive as JobPosting[]),
+      ...(expiredApprenticesArchive as JobPosting[]),
+    ].filter((job) => !liveSlugs.has(job.slug));
+    return queryJobsFromList([...liveJobs, ...archived], filters);
+  }
+
   const pool = getPool();
   const conditions: string[] = [];
   const values: any[] = [];
@@ -318,13 +332,13 @@ export async function queryJobs(
   }
 
   if (filters.lastDate === "today") {
-    conditions.push(`last_date = CURRENT_DATE`);
+    conditions.push(`COALESCE(extended_last_date, last_date) = CURRENT_DATE`);
   } else if (filters.lastDate === "week") {
-    conditions.push(`last_date >= CURRENT_DATE AND last_date <= CURRENT_DATE + interval '7 days'`);
+    conditions.push(`COALESCE(extended_last_date, last_date) >= CURRENT_DATE AND COALESCE(extended_last_date, last_date) <= CURRENT_DATE + interval '7 days'`);
   } else if (filters.lastDate === "month") {
-    conditions.push(`last_date >= CURRENT_DATE AND last_date <= CURRENT_DATE + interval '1 month'`);
+    conditions.push(`COALESCE(extended_last_date, last_date) >= CURRENT_DATE AND COALESCE(extended_last_date, last_date) <= CURRENT_DATE + interval '1 month'`);
   } else if (filters.lastDate === "upcoming") {
-    conditions.push(`last_date > CURRENT_DATE + interval '1 month'`);
+    conditions.push(`COALESCE(extended_last_date, last_date) > CURRENT_DATE + interval '1 month'`);
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -332,14 +346,14 @@ export async function queryJobs(
   const sort = filters.sort ?? "latest";
   const orderBy =
     sort === "last_date_latest"
-      ? "last_date DESC NULLS LAST"
+      ? "COALESCE(extended_last_date, last_date) DESC NULLS LAST"
       : sort === "closing_soon"
-      ? "last_date ASC NULLS LAST"
+      ? "COALESCE(extended_last_date, last_date) ASC NULLS LAST"
       : sort === "most_viewed"
       ? "views DESC"
       : "created_at DESC";
 
-  const indiaTodayPriority = "CASE WHEN last_date = (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 0 ELSE 1 END ASC";
+  const indiaTodayPriority = "CASE WHEN COALESCE(extended_last_date, last_date) = (now() AT TIME ZONE 'Asia/Kolkata')::date THEN 0 ELSE 1 END ASC";
   const sortPriority = sort === "last_date_latest" ? "" : `${indiaTodayPriority}, `;
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 12;
@@ -400,7 +414,7 @@ export async function getStats() {
   const { rows: endingSoonRows } = await pool.query(
     `select *, ${RESOLVED_STATUS_SQL} as effective_status from jobs
      where ${RESOLVED_STATUS_SQL} = 'published'
-     order by last_date asc limit 5`
+     order by COALESCE(extended_last_date, last_date) asc limit 5`
   );
   const endingSoonMap = await fetchVacancyRowsForJobs(endingSoonRows.map((r) => r.id));
   const endingSoon = endingSoonRows.map((r) => mapJobRow(r, endingSoonMap.get(r.id) || []));

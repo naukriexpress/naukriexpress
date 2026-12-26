@@ -13,8 +13,8 @@ npm run dev
 Visit http://localhost:3000
 
 **Admin panel:** http://localhost:3000/admin/login
-- Username: `admin`
-- Password: `BgiAdmin@123`
+
+Admin credentials are configured only in server-side Vercel environment variables and/or the Supabase `admins` table. Never commit usernames, passwords, password hashes or session secrets to GitHub.
 
 With no `DATABASE_URL` set, the app reads/writes `data/jobs.json` on disk. This is great for trying everything out immediately, but it will **not** persist on serverless hosts like Vercel — see the next section before adding real jobs in production.
 
@@ -51,6 +51,12 @@ Copy `.env.example` to `.env.local` and adjust:
 - `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` — admin login (see comment in file for generating a hash)
 - `ADMIN_SESSION_SECRET` — long random string used to sign admin session cookies
 - `DATABASE_URL` — your Supabase/PostgreSQL connection string (see above). Leave unset to use the local JSON store.
+
+## Content storage
+
+- New jobs, apprentice posts and latest updates added through the admin panel remain in the Supabase database.
+- Expired government, private, contract and apprenticeship posts are preserved as read-only public records in `data/expired-jobs-archive.json` and `data/expired-apprentices-archive.json`; public detail URLs and XML sitemaps continue to read from this archive.
+- Education directory data, baseline results, answer keys, syllabus, admit-card links, About, Contact and legal pages are version-controlled in GitHub. New admin-created updates and admit-card links continue to be stored server-side.
 
 ## Adding jobs day-to-day
 

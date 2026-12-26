@@ -1,6 +1,8 @@
 import { cache } from "react";
 import * as local from "./db.local";
 import type { HomepageCustomNavigationLink, HomepageJobSummary, JobFilters, JobPosting } from "./types";
+import expiredJobsArchive from "@/data/expired-jobs-archive.json";
+import expiredApprenticesArchive from "@/data/expired-apprentices-archive.json";
 
 // Whenever DATABASE_URL is present (e.g. set in Vercel or .env.local from
 // your Supabase connection string), every function below reads/writes
@@ -19,9 +21,23 @@ function usePg(): boolean {
 
 export const slugify = local.slugify;
 
+const EXPIRED_ARCHIVE = [
+  ...(expiredJobsArchive as JobPosting[]),
+  ...(expiredApprenticesArchive as JobPosting[]),
+];
+
+function withExpiredArchive(liveJobs: JobPosting[]): JobPosting[] {
+  const liveSlugs = new Set(liveJobs.map((job) => job.slug));
+  return [...liveJobs, ...EXPIRED_ARCHIVE.filter((job) => !liveSlugs.has(job.slug))];
+}
+
 export async function getAllJobsRaw(): Promise<JobPosting[]> {
   if (usePg()) return (await import("./db.pg")).getAllJobsRaw();
   return local.getAllJobsRaw();
+}
+
+export async function getAllPublicJobsRaw(): Promise<JobPosting[]> {
+  return withExpiredArchive(await getAllJobsRaw());
 }
 
 export async function getJobById(id: string): Promise<JobPosting | undefined> {
@@ -31,8 +47,10 @@ export async function getJobById(id: string): Promise<JobPosting | undefined> {
 
 // Reuse the same per-request lookup between generateMetadata and the page body.
 export const getJobBySlug = cache(async (slug: string): Promise<JobPosting | undefined> => {
-  if (usePg()) return (await import("./db.pg")).getJobBySlug(slug);
-  return local.getJobBySlug(slug);
+  const liveJob = usePg()
+    ? await (await import("./db.pg")).getJobBySlug(slug)
+    : local.getJobBySlug(slug);
+  return liveJob ?? EXPIRED_ARCHIVE.find((job) => job.slug === slug);
 });
 
 export async function getHomepageCustomNavigationLinks(): Promise<HomepageCustomNavigationLink[]> {
@@ -71,6 +89,9 @@ export async function incrementViews(id: string): Promise<void> {
 export async function queryJobs(
   filters: JobFilters
 ): Promise<{ results: JobPosting[]; total: number }> {
+  if (filters.includeExpired && !filters.status) {
+    return local.queryJobsFromList(withExpiredArchive(await getAllJobsRaw()), filters);
+  }
   if (usePg()) return (await import("./db.pg")).queryJobs(filters);
   return local.queryJobs(filters);
 }

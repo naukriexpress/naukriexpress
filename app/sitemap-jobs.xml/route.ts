@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAllJobsRaw } from "@/lib/db";
+import { getAllPublicJobsRaw } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const jobs = await getAllJobsRaw();
+  const jobs = await getAllPublicJobsRaw();
   const seen = new Set<string>();
   const entries = jobs
     .filter((job) => (job.status === "published" || job.status === "expired") && typeof job.slug === "string" && job.slug.trim().length > 0)
