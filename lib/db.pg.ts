@@ -2,6 +2,8 @@ import { unstable_cache } from "next/cache";
 import { getPool } from "./pgClient";
 import { queryJobsFromList, slugify } from "./db.local";
 import type { HomepageCustomNavigationLink, HomepageJobSummary, JobFilters, JobListingCategory, JobPosting, VacancyRow } from "./types";
+import expiredJobsArchive from "@/data/expired-jobs-archive.json";
+import expiredApprenticesArchive from "@/data/expired-apprentices-archive.json";
 
 // This file mirrors lib/db.local.ts function-for-function, but reads/writes
 // PostgreSQL (Supabase) instead of a local JSON file. lib/db.ts picks this
