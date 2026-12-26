@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
-import { getAllJobsRaw } from "@/lib/db";
+import { getAllPublicJobsRaw } from "@/lib/db";
 import {
   getEducationDirectory,
   getPublicAdmitCardLinks,
@@ -44,7 +44,7 @@ function uniqueByUrl(entries: SitemapEntry[]): SitemapEntry[] {
 // Each category has its own cached data loader. A missing or temporarily
 // unavailable source for one category must not prevent other sitemaps working.
 const cachedPublicJobs = unstable_cache(
-  async () => getAllJobsRaw(),
+  async () => getAllPublicJobsRaw(),
   ["naukriexpress-sitemap-public-jobs-v2"],
   { revalidate: 300, tags: ["jobs", "sitemaps"] }
 );
