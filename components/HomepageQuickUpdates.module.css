@@ -61,6 +61,7 @@
 .searchField {
   position: relative;
   display: flex;
+  width: 100%;
   min-width: 0;
   flex: 1 1 auto;
   align-items: center;
@@ -247,7 +248,6 @@
   .headingTitle { font-size: 14px; }
   .searchForm { padding: 10px; gap: 6px; }
   .searchInput { min-height: 37px; font-size: 12px; }
-  .searchButton { min-height: 37px; min-width: 60px; padding-inline: 9px; }
   .updateRow { padding: 11px 10px; }
   .updateTitle { font-size: 12.5px; }
   .footer { padding: 9px 10px 10px; }
@@ -255,7 +255,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .searchInput,
-  .searchButton,
   .updateRow,
   .viewAll {
     transition: none;

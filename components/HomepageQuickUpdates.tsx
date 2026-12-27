@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { HomePanelData } from "@/lib/homepage-panels";
 import styles from "./HomepageQuickUpdates.module.css";
@@ -77,7 +77,6 @@ export default function HomepageQuickUpdates({
 }) {
   const [data, setData] = useState<HomePanelData | null>(initialData);
   const [failed, setFailed] = useState(initialLoadFailed);
-  const [draftQueries, setDraftQueries] = useState<Record<PanelKey, string>>(EMPTY_SEARCH);
   const [activeQueries, setActiveQueries] = useState<Record<PanelKey, string>>(EMPTY_SEARCH);
 
   useEffect(() => {
@@ -97,27 +96,12 @@ export default function HomepageQuickUpdates({
     return () => controller.abort();
   }, []);
 
-  function applySearch(event: FormEvent<HTMLFormElement>, key: PanelKey) {
-    event.preventDefault();
-    setActiveQueries((current) => ({
-      ...current,
-      [key]: draftQueries[key].trim(),
-    }));
-  }
-
-  function updateDraft(key: PanelKey, value: string) {
-    setDraftQueries((current) => ({ ...current, [key]: value }));
-    if (!value.trim()) {
-      setActiveQueries((current) => ({ ...current, [key]: "" }));
-    }
-  }
-
   return (
     <aside className={styles.panels} aria-label="Admit cards, results, syllabus, education, answer key and scholarship updates">
       {GROUPS.map((group) => {
         const defaultItems = data?.[group.key] ?? [];
         const allItems = data?.[group.allKey] ?? defaultItems;
-        const query = activeQueries[group.key].toLocaleLowerCase();
+        const query = activeQueries[group.key].trim().toLocaleLowerCase();
         const visibleItems = query
           ? allItems.filter((item) => item.title.toLocaleLowerCase().includes(query))
           : defaultItems.slice(0, 4);
@@ -137,11 +121,7 @@ export default function HomepageQuickUpdates({
               </div>
             </div>
 
-            <form
-              className={styles.searchForm}
-              role="search"
-              onSubmit={(event) => applySearch(event, group.key)}
-            >
+            <div className={styles.searchForm} role="search">
               <label htmlFor={"homepage-search-" + group.key} className={styles.srOnly}>
                 Search {group.title}
               </label>
@@ -158,17 +138,14 @@ export default function HomepageQuickUpdates({
                 <input
                   id={"homepage-search-" + group.key}
                   type="search"
-                  value={draftQueries[group.key]}
-                  onChange={(event) => updateDraft(group.key, event.target.value)}
+                  value={activeQueries[group.key]}
+                  onChange={(event) => setActiveQueries((current) => ({ ...current, [group.key]: event.target.value }))}
                   placeholder={"Search " + group.title + "..."}
                   autoComplete="off"
                   className={styles.searchInput}
                 />
               </div>
-              <button type="submit" className={styles.searchButton}>
-                Search
-              </button>
-            </form>
+            </div>
 
             <div className={styles.rows} aria-live="polite">
               {data === null && !failed ? (
