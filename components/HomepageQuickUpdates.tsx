@@ -1,28 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { HomePanelData } from "@/lib/homepage-panels";
+import styles from "./HomepageQuickUpdates.module.css";
 
-type GroupKey = keyof HomePanelData;
+type PanelKey = "admitCards" | "results" | "syllabus" | "education" | "answerKey" | "scholarship";
+type AllItemsKey =
+  | "allAdmitCards"
+  | "allResults"
+  | "allSyllabus"
+  | "allEducation"
+  | "allAnswerKey"
+  | "allScholarship";
+
+const EMPTY_SEARCH: Record<PanelKey, string> = {
+  admitCards: "",
+  results: "",
+  syllabus: "",
+  education: "",
+  answerKey: "",
+  scholarship: "",
+};
 
 const GROUPS: Array<{
-  key: GroupKey;
+  key: PanelKey;
+  allKey: AllItemsKey;
   title: string;
   href: string;
   icon: "card" | "result" | "book" | "education" | "answerKey" | "scholarship";
 }> = [
-  { key: "admitCards", title: "Admit Card", href: "/admit-card", icon: "card" },
-  { key: "results", title: "Results", href: "/results", icon: "result" },
-  { key: "syllabus", title: "Syllabus", href: "/syllabus", icon: "book" },
-  { key: "education", title: "Education", href: "/education", icon: "education" },
-  { key: "answerKey", title: "Answer Key", href: "/answer-key", icon: "answerKey" },
-  { key: "scholarship", title: "Scholarship", href: "/scholarship", icon: "scholarship" },
+  { key: "admitCards", allKey: "allAdmitCards", title: "Admit Card", href: "/admit-card", icon: "card" },
+  { key: "results", allKey: "allResults", title: "Results", href: "/results", icon: "result" },
+  { key: "syllabus", allKey: "allSyllabus", title: "Syllabus", href: "/syllabus", icon: "book" },
+  { key: "education", allKey: "allEducation", title: "Education", href: "/education", icon: "education" },
+  { key: "answerKey", allKey: "allAnswerKey", title: "Answer Key", href: "/answer-key", icon: "answerKey" },
+  { key: "scholarship", allKey: "allScholarship", title: "Scholarship", href: "/scholarship", icon: "scholarship" },
 ];
 
 function GroupIcon({ kind }: { kind: (typeof GROUPS)[number]["icon"] }) {
   const common = {
-    className: "h-5 w-5 shrink-0 text-brand-700",
+    className: styles.headingIcon,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -31,6 +49,7 @@ function GroupIcon({ kind }: { kind: (typeof GROUPS)[number]["icon"] }) {
     strokeLinejoin: "round" as const,
     "aria-hidden": true as const,
   };
+
   if (kind === "card") {
     return <svg {...common}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
   }
@@ -49,10 +68,6 @@ function GroupIcon({ kind }: { kind: (typeof GROUPS)[number]["icon"] }) {
   return <svg {...common}><circle cx="12" cy="8" r="4" /><path d="M8.5 11 7 21l5-2 5 2-1.5-10" /><path d="m10 8 1.3 1.3L14 6.5" /></svg>;
 }
 
-function isExternal(url: string) {
-  return /^https?:\/\//i.test(url);
-}
-
 export default function HomepageQuickUpdates({
   initialData,
   initialLoadFailed = false,
@@ -60,17 +75,10 @@ export default function HomepageQuickUpdates({
   initialData: HomePanelData | null;
   initialLoadFailed?: boolean;
 }) {
-  // Preserve the existing panel design while serving list links in initial HTML.
   const [data, setData] = useState<HomePanelData | null>(initialData);
   const [failed, setFailed] = useState(initialLoadFailed);
-  const [admitCardSearch, setAdmitCardSearch] = useState("");
-
-  const normalizedAdmitCardSearch = admitCardSearch.trim().toLocaleLowerCase();
-  const admitCardMatches = normalizedAdmitCardSearch
-    ? (data?.allAdmitCards ?? data?.admitCards ?? []).filter((item) =>
-        item.title.toLocaleLowerCase().includes(normalizedAdmitCardSearch)
-      )
-    : [];
+  const [draftQueries, setDraftQueries] = useState<Record<PanelKey, string>>(EMPTY_SEARCH);
+  const [activeQueries, setActiveQueries] = useState<Record<PanelKey, string>>(EMPTY_SEARCH);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,90 +97,108 @@ export default function HomepageQuickUpdates({
     return () => controller.abort();
   }, []);
 
+  function applySearch(event: FormEvent<HTMLFormElement>, key: PanelKey) {
+    event.preventDefault();
+    setActiveQueries((current) => ({
+      ...current,
+      [key]: draftQueries[key].trim(),
+    }));
+  }
+
+  function updateDraft(key: PanelKey, value: string) {
+    setDraftQueries((current) => ({ ...current, [key]: value }));
+    if (!value.trim()) {
+      setActiveQueries((current) => ({ ...current, [key]: "" }));
+    }
+  }
+
   return (
-    <aside className="min-w-0 space-y-3" aria-label="Admit cards, results, syllabus, education, answer key and scholarship updates">
+    <aside className={styles.panels} aria-label="Admit cards, results, syllabus, education, answer key and scholarship updates">
       {GROUPS.map((group) => {
-        const items = data?.[group.key] ?? [];
-        const visibleItems = group.key === "admitCards" && normalizedAdmitCardSearch
-          ? admitCardMatches
-          : items;
+        const defaultItems = data?.[group.key] ?? [];
+        const allItems = data?.[group.allKey] ?? defaultItems;
+        const query = activeQueries[group.key].toLocaleLowerCase();
+        const visibleItems = query
+          ? allItems.filter((item) => item.title.toLocaleLowerCase().includes(query))
+          : defaultItems.slice(0, 4);
+
         return (
           <section
             key={group.key}
-            className="homepage-quick-panel overflow-hidden rounded-xl border shadow-sm"
-            aria-labelledby={`home-panel-${group.key}`}
+            className={styles.panel}
+            aria-labelledby={"home-panel-" + group.key}
           >
-            <div className="homepage-quick-panel-header flex items-center justify-between gap-2 border-b px-3 py-2">
-              <div className="flex min-w-0 items-center gap-2">
+            <div className={styles.header}>
+              <div className={styles.headingContent}>
                 <GroupIcon kind={group.icon} />
-                <h2 id={`home-panel-${group.key}`} className="homepage-quick-panel-title truncate text-sm font-extrabold sm:text-base">
+                <h2 id={"home-panel-" + group.key} className={styles.headingTitle}>
                   {group.title}
                 </h2>
               </div>
-              <Link href={group.href} className="homepage-quick-link shrink-0 text-[11px] font-bold hover:underline sm:text-xs">
-                View All →
-              </Link>
             </div>
 
-            {group.key === "admitCards" && (
-              <div className="border-b border-ink-900/10 bg-white px-3 py-2.5">
-                <label htmlFor="homepage-admit-card-search" className="sr-only">
-                  Search all Admit Cards
-                </label>
-                <div className="relative">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-700/55"
-                  >
-                    <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
-                    <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                  </svg>
-                  <input
-                    id="homepage-admit-card-search"
-                    type="search"
-                    value={admitCardSearch}
-                    onChange={(event) => setAdmitCardSearch(event.target.value)}
-                    placeholder="Search Admit Card..."
-                    autoComplete="off"
-                    className="w-full rounded-lg border border-ink-900/15 bg-white py-2.5 pl-9 pr-3 text-xs text-ink-900 outline-none transition placeholder:text-ink-700/50 focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
-                  />
-                </div>
+            <form
+              className={styles.searchForm}
+              role="search"
+              onSubmit={(event) => applySearch(event, group.key)}
+            >
+              <label htmlFor={"homepage-search-" + group.key} className={styles.srOnly}>
+                Search {group.title}
+              </label>
+              <div className={styles.searchField}>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className={styles.searchIcon}
+                >
+                  <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                <input
+                  id={"homepage-search-" + group.key}
+                  type="search"
+                  value={draftQueries[group.key]}
+                  onChange={(event) => updateDraft(group.key, event.target.value)}
+                  placeholder={"Search " + group.title + "..."}
+                  autoComplete="off"
+                  className={styles.searchInput}
+                />
               </div>
-            )}
+              <button type="submit" className={styles.searchButton}>
+                Search
+              </button>
+            </form>
 
-            <div className="homepage-quick-panel-divider divide-y">
+            <div className={styles.rows} aria-live="polite">
               {data === null && !failed ? (
                 Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="flex h-9 items-center gap-2 px-3" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-brand-200" />
-                    <span className="h-3 flex-1 rounded bg-brand-100" />
+                  <div key={index} className={styles.skeletonRow} aria-hidden="true">
+                    <span className={styles.skeletonText} />
                   </div>
                 ))
               ) : visibleItems.length > 0 ? (
-                visibleItems.map((item, index) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target={isExternal(item.href) ? "_blank" : undefined}
-                    rel={isExternal(item.href) ? "noopener noreferrer" : undefined}
-                    className={`homepage-quick-row group flex min-w-0 items-start gap-2 px-3 py-2 text-[12px] font-semibold leading-snug transition-colors sm:text-[13px] ${index >= 4 && !(group.key === "admitCards" && normalizedAdmitCardSearch) ? "hidden lg:flex" : ""}`}
-                  >
-                    <span className="mt-0.5 shrink-0 font-black text-brand-700" aria-hidden="true">»</span>
-                    <span className="min-w-0 flex-1 whitespace-normal break-words">{item.title}</span>
-                    <span className="shrink-0 text-base leading-none text-brand-700" aria-hidden="true">›</span>
-                  </a>
+                visibleItems.map((item) => (
+                  <Link key={item.id} href={item.href} className={styles.updateRow}>
+                    <span className={styles.updateTitle}>{item.title}</span>
+                    <span className={styles.rowArrow} aria-hidden="true">›</span>
+                  </Link>
                 ))
               ) : (
-                <p className="homepage-quick-empty px-3 py-3 text-xs">
-                  {failed
+                <p className={styles.emptyState}>
+                  {failed && !data
                     ? "Updates could not be loaded."
-                    : group.key === "admitCards" && normalizedAdmitCardSearch
-                      ? "No matching Admit Card found."
+                    : query
+                      ? "No matching " + group.title + " found."
                       : "New updates will appear here."}
                 </p>
               )}
+            </div>
+
+            <div className={styles.footer}>
+              <Link href={group.href} className={styles.viewAll}>
+                View All <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </section>
         );
