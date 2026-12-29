@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllJobsRaw } from "@/lib/db";
+import { getAllPublicJobsRaw } from "@/lib/db";
 import { JOB_TYPE_LABELS, type JobPosting } from "@/lib/types";
 import {
   getEducationDirectory,
@@ -84,7 +84,7 @@ const CATEGORY_DETAILS: Array<{ category: SiteUpdateCategory; id: string; title:
 
 export default async function HumanSitemapPage() {
   const [jobsResult, updatesResult, educationResult, admitCardsResult] = await Promise.allSettled([
-    getAllJobsRaw(), getPublicSiteUpdates(), getEducationDirectory(), getPublicAdmitCardLinks(),
+    getAllPublicJobsRaw(), getPublicSiteUpdates(), getEducationDirectory(), getPublicAdmitCardLinks(),
   ]);
 
   const jobs: JobPosting[] = jobsResult.status === "fulfilled" ? jobsResult.value : [];
