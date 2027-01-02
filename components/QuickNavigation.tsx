@@ -61,7 +61,7 @@ const ITEMS: NavigationItem[] = [
     external: true,
   },
   {
-    href: "https://aaplesarkar.mahaonline.gov.in/en",
+    href: "/services",
     label: "Certificates Download",
     icon: "certificate",
     background: "#e7f8fb",
