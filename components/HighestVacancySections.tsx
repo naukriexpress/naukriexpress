@@ -5,6 +5,7 @@ import HighestVacancyJobs from "./HighestVacancyJobs";
 import HighestVacancyApprentice from "./HighestVacancyApprentice";
 import HomepageQuickUpdates from "./HomepageQuickUpdates";
 import TodayNaukriExpress from "./TodayNaukriExpress";
+import ImportantLinks from "./ImportantLinks";
 
 export default async function HighestVacancySections() {
   let jobs: HomepageJobSummary[] = [];
@@ -35,6 +36,7 @@ export default async function HighestVacancySections() {
           <HighestVacancyApprentice jobs={jobs} loadFailed={loadFailed} />
         </div>
         <div className="min-w-0 space-y-3">
+          <ImportantLinks />
           <TodayNaukriExpress stats={dashboardStats} />
           <HomepageQuickUpdates initialData={panelData} initialLoadFailed={panelLoadFailed} />
         </div>
