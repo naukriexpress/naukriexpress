@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { JOB_LISTING_CATEGORIES } from "@/lib/types";
 
 type IconName =
   | "jobs"
@@ -202,38 +201,6 @@ export default function QuickNavigation() {
             </Link>
           );
         })}
-      </nav>
-
-      <nav
-        className="container-page mt-2 flex min-w-0 items-center gap-2 overflow-x-auto pb-1"
-        aria-label="Jobs by category"
-      >
-        <span className="flex shrink-0 items-center gap-1.5 pr-1 text-xs font-extrabold text-ink-800 sm:text-sm">
-          <svg
-            viewBox="0 0 24 24"
-            width="17"
-            height="17"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-          </svg>
-          Jobs by Category:
-        </span>
-        {JOB_LISTING_CATEGORIES.map((category) => (
-          <Link
-            key={category.value}
-            href={`/jobs?jobCategory=${category.value}`}
-            className="inline-flex h-8 shrink-0 items-center rounded-full border border-slate-200 bg-white px-3 text-[10px] font-bold text-slate-700 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 sm:px-4 sm:text-xs"
-          >
-            {category.label}
-          </Link>
-        ))}
       </nav>
     </div>
   );
