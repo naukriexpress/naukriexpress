@@ -66,10 +66,9 @@ const ITEMS: NavigationItem[] = [
     icon: "certificate",
     background: "#e7f8fb",
     iconColor: "#167f9b",
-    external: true,
   },
   {
-    href: "/scholarship",
+    href: "/schemes",
     label: "Schemes (योजना)",
     icon: "schemes",
     background: "#ffedf4",
